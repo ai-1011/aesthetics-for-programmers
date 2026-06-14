@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第十章 · iOS 设计：Human Interface Guidelines — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter9.html">← 第九章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[10] · part 2 / 程序员的界面美学</p>
+    <h1>iOS 设计：Human Interface Guidelines</h1>
+    <div class="epigraph">
+      界面应当帮助人们理解内容并与之交互，但绝不应与内容争夺注意力。
+      <cite>Apple《Human Interface Guidelines》对 Deference（谦逊）的定义</cite>
+    </div>
+  </header>
+
+  <p>从本章起，画布有了确定的尺寸，也有了确定的主人。做 iOS App，你不是在一张白纸上设计，而是在<strong>别人已经立好规矩的世界里做客</strong>——Apple 的《人机界面指南》（HIG）就是这套规矩。本章不复述文档（它常读常新，应该直接读原文），而是做一件鉴赏的事：<strong>读出 HIG 背后的美学立场</strong>，让你知其所以然，从而知道什么时候该打破它。</p>
+  <p>HIG 的全部内容可以压缩成 Apple 自己给出的三个词：<strong>清晰（Clarity）、谦逊（Deference）、深度（Depth）</strong>。用本书第一部分翻译：清晰 = 层级与排印的精确（第四、七章）；谦逊 = 水晶酒杯——界面为内容服务，自己隐形（第四章开篇那只杯子，Apple 把它写进了平台宪法）；深度 = 用光影与层次表达空间关系（第五章）。<em>你已经学过整个 HIG 的哲学，剩下的是平台特定的词汇表。</em></p>
+
+  <h2><span class="sec-no">10.1</span>约定即体验：你免费继承的肌肉记忆</h2>
+  <p>平台设计的第一原理：<strong>用户带着肌肉记忆来到你的 App。</strong>从屏幕左缘右滑=返回、底部标签=切换主功能、下拉=刷新、长按=更多操作——这些约定经过十几亿台设备的训练，已经刻进用户的脊髓。遵守约定，你的 App 在用户第一次打开时就"已经会用"；违反约定，每一处都要用户重新学习，而他们的解释往往不是"这个设计有创意"，而是"这 App 有 bug"。</p>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>平台约定就是 UI 的标准库。你不会自己写一个 <code>HashMap</code>——不是写不出，而是标准库的实现经过了千锤百炼，且所有读你代码的人都认识它。<code>UINavigationController</code>、<code>UITabBarController</code>、系统分享面板同理：用系统组件，你免费获得动效、无障碍、动态字号、未来 iOS 版本的自动适配。自绘一个"更酷的"导航，等于 fork 了标准库——从此所有升级成本归你。</p>
+  </div>
+
+  <h2><span class="sec-no">10.2</span>导航三范式：App 的信息架构只有三种</h2>
+  <p>HIG 把 App 导航收敛成三种基本范式，几乎所有 iOS App 都是三者的组合：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 430" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .nv-t { font: 700 15px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .nv-d { font: 12px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+        .nv-s { font: 10px 'Noto Sans SC', sans-serif; fill: #978D81; }
+      </style>
+      <!-- 层级式 -->
+      <g transform="translate(60,40)">
+        <text x="90" y="0" text-anchor="middle" class="nv-t">① 层级式 Hierarchical</text>
+        <rect x="20" y="20" width="140" height="280" rx="18" fill="#211D19"/>
+        <rect x="26" y="26" width="128" height="268" rx="13" fill="#FAF7F0"/>
+        <text x="38" y="52" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#2D5A6B">‹ 设置</text>
+        <text x="90" y="52" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" font-weight="700" fill="#211D19">通知</text>
+        <g fill="#FFF" stroke="#E3DBCA">
+          <rect x="34" y="70" width="112" height="30" rx="6"/>
+          <rect x="34" y="104" width="112" height="30" rx="6"/>
+          <rect x="34" y="138" width="112" height="30" rx="6"/>
+        </g>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="9" fill="#5A524A">
+          <text x="42" y="89">允许通知</text><text x="138" y="89" text-anchor="end" fill="#978D81">›</text>
+          <text x="42" y="123">声音</text><text x="138" y="123" text-anchor="end" fill="#978D81">›</text>
+          <text x="42" y="157">角标</text><text x="138" y="157" text-anchor="end" fill="#978D81">›</text>
+        </g>
+        <text x="90" y="330" text-anchor="middle" class="nv-d">一层层钻进去，原路返回</text>
+        <text x="90" y="350" text-anchor="middle" class="nv-s">设置、邮件、文件 · 数据是树</text>
+      </g>
+      <!-- 平铺式 -->
+      <g transform="translate(390,40)">
+        <text x="90" y="0" text-anchor="middle" class="nv-t">② 平铺式 Flat</text>
+        <rect x="20" y="20" width="140" height="280" rx="18" fill="#211D19"/>
+        <rect x="26" y="26" width="128" height="268" rx="13" fill="#FAF7F0"/>
+        <rect x="34" y="40" width="112" height="200" rx="6" fill="#FFF" stroke="#E3DBCA"/>
+        <line x1="26" y1="252" x2="154" y2="252" stroke="#E3DBCA"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="8" text-anchor="middle">
+          <circle cx="50" cy="266" r="7" fill="#C2452D"/><text x="50" y="286" fill="#C2452D">首页</text>
+          <circle cx="90" cy="266" r="7" fill="#D8CFBC"/><text x="90" y="286" fill="#978D81">搜索</text>
+          <circle cx="130" cy="266" r="7" fill="#D8CFBC"/><text x="130" y="286" fill="#978D81">我的</text>
+        </g>
+        <text x="90" y="330" text-anchor="middle" class="nv-d">几个并列世界，随时切换</text>
+        <text x="90" y="350" text-anchor="middle" class="nv-s">音乐、App Store · 功能是并集</text>
+      </g>
+      <!-- 模态 -->
+      <g transform="translate(720,40)">
+        <text x="90" y="0" text-anchor="middle" class="nv-t">③ 模态 Modal</text>
+        <rect x="20" y="20" width="140" height="280" rx="18" fill="#211D19"/>
+        <rect x="26" y="26" width="128" height="268" rx="13" fill="#B9B0A3"/>
+        <rect x="26" y="70" width="128" height="224" rx="13" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="10">
+          <text x="38" y="94" fill="#2D5A6B">取消</text>
+          <text x="142" y="94" text-anchor="end" font-weight="700" fill="#C2452D">发布</text>
+          <text x="90" y="94" text-anchor="middle" font-weight="700" fill="#211D19">新动态</text>
+        </g>
+        <rect x="34" y="108" width="112" height="120" rx="6" fill="#FFF" stroke="#E3DBCA"/>
+        <text x="90" y="330" text-anchor="middle" class="nv-d">压住一切的临时任务卡</text>
+        <text x="90" y="350" text-anchor="middle" class="nv-s">写邮件、发动态 · 必须可完成可放弃</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 10-1 · iOS 导航三范式 · 本书绘制（示意，非 Apple 官方素材）</span>
+      <span class="art-title">先选范式，再画界面</span>
+      <span class="how-to-look">范式的选择由数据结构决定，不由喜好决定：内容是一棵树 → 层级式；几块互不隶属的功能 → 平铺式（tab 数量 3–5，超出说明信息架构没想清楚）；一个有头有尾的临时任务 → 模态，并且必须同时给出完成与放弃两个出口（右上"发布"、左上"取消"）。注意模态在视觉上的深度表达：旧界面缩小退后变暗，新卡片从底部盖上来——这是第五章的空间语法在执行"谁压住谁"。</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">10.3</span>文字：系统字阶与动态字号</h2>
+  <p>iOS 的文字系统是第四章理论的官方实现。系统字体 San Francisco 内置了<strong>光学尺寸</strong>：大字号自动使用对比更优雅的 Display 切割，小字号自动换成字腔更开、字距更松的 Text 切割——印刷时代"标题字与正文字分开铸造"的传统，被做成了操作系统的默认行为。HIG 同时给了一套具名字阶（Large Title 34pt、Title 28pt、Body 17pt、Caption 12pt……），这就是 0.2 节模数字阶的平台版，<strong>直接用，不要发明自己的 19pt。</strong></p>
+  <p>更重要的是<span class="term">动态字号（Dynamic Type）</span>：用户可以在系统设置里全局调大字号，你的 App 必须跟随。这是第九章"弹性"哲学在 iOS 上的形态——<em>画布尺寸固定了，但文字尺寸交给了用户。</em>用语义字阶（<code>.body</code>、<code>.headline</code>）而不是写死 17pt 的布局，会在用户调到最大无障碍字号时依然成立；写死的布局会在那一天碎掉。</p>
+
+  <h2><span class="sec-no">10.4</span>手指的几何学：44pt 与拇指热区</h2>
+  <p>桌面 Web 的指针是 1px 的精确光标，手机的"指针"是一根约 10mm 宽、还挡住自己目标的拇指。由此推出 iOS 触控设计的两条铁律：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <!-- 44pt rule -->
+      <g transform="translate(110,50)">
+        <text x="120" y="0" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="15" font-weight="700" fill="#211D19">最小触达 44 × 44 pt</text>
+        <rect x="0" y="30" width="240" height="64" rx="8" fill="#FAF7F0" stroke="#E3DBCA"/>
+        <text x="20" y="68" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#211D19">订阅每周摘要</text>
+        <rect x="178" y="40" width="44" height="44" rx="22" fill="none" stroke="#C2452D" stroke-width="2" stroke-dasharray="5 4"/>
+        <rect x="192" y="54" width="16" height="16" rx="3" fill="#2D5A6B"/>
+        <text x="120" y="130" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">视觉可以小（16pt 的勾选框）</text>
+        <text x="120" y="150" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">但可点区域必须 ≥ 44pt（虚线）</text>
+        <text x="120" y="185" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="11" fill="#978D81">视觉尺寸 ≠ 触达尺寸</text>
+      </g>
+      <!-- thumb zone -->
+      <g transform="translate(560,30)">
+        <text x="150" y="20" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="15" font-weight="700" fill="#211D19">单手持机的拇指热区</text>
+        <rect x="80" y="36" width="150" height="310" rx="20" fill="#211D19"/>
+        <rect x="86" y="42" width="138" height="298" rx="15" fill="#FAF7F0"/>
+        <path d="M 86 340 Q 86 200 150 170 Q 215 200 224 340 Z" fill="#7CA84B" opacity=".4"/>
+        <path d="M 86 190 Q 130 100 224 150 L 224 340 Q 215 200 150 170 Q 86 200 86 340 Z" fill="#E8C53C" opacity=".35"/>
+        <path d="M 86 42 L 224 42 L 224 150 Q 130 100 86 190 Z" fill="#C2452D" opacity=".3"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="11" font-weight="700">
+          <text x="155" y="300" text-anchor="middle" fill="#3E5C1F">舒适</text>
+          <text x="155" y="155" text-anchor="middle" fill="#7A5B12">够得着</text>
+          <text x="155" y="80" text-anchor="middle" fill="#7A2517">费劲</text>
+        </g>
+        <text x="150" y="372" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">高频操作放底部，破坏性操作放顶部</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 10-2 · 触控的人体工学 · 本书绘制</span>
+      <span class="art-title">为手设计，不为眼设计</span>
+      <span class="how-to-look">左：44pt 不是视觉规格，是<strong>命中区</strong>规格——把 padding 算进可点区域就能两全。右：屏幕越来越大，拇指没变长，所以现代 iOS 把主操作不断下移（大标题把内容推低、底部工具栏、可下拉的控制中心）。注意一个反直觉设计：把"删除全部"放进费劲区是<em>故意的</em>——可达性差在这里是安全特性。物理世界的门把手设计（危险的门把手要难够）搬进了屏幕。</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">10.5</span>深度：毛玻璃与跟手的物理学</h2>
+  <p>HIG 三关键词的最后一个是深度，它的两件招牌武器都源自第五章：<strong>毛玻璃材质</strong>（半透明+背景模糊的导航栏、控制中心）本质是空气透视——模糊告诉你"内容从它下面经过"，层级关系不靠边框靠光学；<strong>跟手动效</strong>则是空间的时间维度：右滑返回时页面跟着手指走、松手后按物理惯性滑出，中途反悔可以推回去。动画不是装饰，是在持续回答"我在空间里的哪一层、正往哪里去"。这两样东西用系统组件都是免费的——又一个使用标准库的理由。</p>
+
+  <h2><span class="sec-no">10.6</span>何时打破规则</h2>
+  <p>读懂规则的最终目的是有资格打破它。游戏全屏接管、相机取景器极简化、品牌力极强的产品自成一派——都可能是正确的打破。判断标准只有一条成本公式：<strong>打破约定省下的表达力，是否大于用户重新学习的成本 × 使用频率。</strong>低频但关键的流程（首次配置）可以大胆定制；高频的日常操作（返回、切换、输入）几乎永远不值得打破。最差的状态是"无意识的打破"——不知道约定存在而踩穿它。本章之后，你至少把打破变成了一个<em>决定</em>。</p>
+
+  <h2><span class="sec-no">10.7</span>一屏之外：锁屏、小组件、灵动岛</h2>
+  <p>现代 iOS 有个根本变化：<strong>你的 App 不再只活在它自己那一屏里。</strong>它以碎片的形式渗进系统各处——主屏小组件、锁屏小组件、灵动岛（Dynamic Island）的实时活动、通知。这些表面有一个共同的残酷约束：<strong>用户只会瞥一眼（glanceable），尺寸极小，而且大多不可交互。</strong>它逼你回答一个第七章层级问题的终极版本：<em>如果只能显示一样东西，是哪一样？</em>看同一个外卖订单怎样在四种尺度上被"逐级蒸馏"：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .gl-h { font: 700 13px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .gl-d { font: 11px 'Noto Sans SC', sans-serif; fill: #978D81; }
+        .gl-w { font-family: 'Noto Sans SC', sans-serif; }
+      </style>
+      <defs><marker id="glm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B0A595"/></marker></defs>
+      <!-- A: full app -->
+      <text x="30" y="34" class="gl-h">App 内 · 全部信息</text>
+      <rect x="30" y="46" width="170" height="220" rx="14" fill="#FFF" stroke="#E3DBCA"/>
+      <rect x="44" y="60" width="142" height="60" rx="6" fill="#EAF0E8"/><text x="54" y="86" class="gl-w" font-size="10" fill="#5A524A">🗺 骑手位置实时地图</text><text x="54" y="104" class="gl-w" font-size="10" fill="#978D81">距你 1.2km</text>
+      <text x="44" y="142" class="gl-w" font-size="13" font-weight="700" fill="#211D19">预计 18:40 送达</text>
+      <text x="44" y="162" class="gl-w" font-size="10" fill="#5A524A">骑手 · 王师傅 已取餐</text>
+      <line x1="44" y1="174" x2="186" y2="174" stroke="#EEE"/>
+      <text x="44" y="194" class="gl-w" font-size="10" fill="#5A524A">黄焖鸡米饭 ×1</text>
+      <text x="44" y="212" class="gl-w" font-size="10" fill="#5A524A">紫菜蛋花汤 ×1</text>
+      <text x="44" y="230" class="gl-w" font-size="10" fill="#5A524A">送至 · 望京 SOHO T3</text>
+      <rect x="44" y="240" width="142" height="18" rx="9" fill="#C2452D"/><text x="115" y="253" text-anchor="middle" class="gl-w" font-size="10" fill="#FFF">联系骑手</text>
+      <!-- arrow -->
+      <line x1="206" y1="156" x2="246" y2="156" stroke="#B0A595" stroke-width="2" marker-end="url(#glm)"/>
+      <!-- B: home widget -->
+      <text x="262" y="34" class="gl-h">主屏小组件 · 中</text>
+      <rect x="262" y="86" width="150" height="140" rx="18" fill="#FFF" stroke="#E3DBCA"/>
+      <text x="278" y="116" class="gl-w" font-size="11" fill="#978D81">🛵 外卖配送中</text>
+      <text x="278" y="150" class="gl-w" font-size="26" font-weight="800" fill="#211D19">18:40</text>
+      <text x="278" y="170" class="gl-w" font-size="11" fill="#5A524A">预计送达 · 约 12 分钟</text>
+      <rect x="278" y="186" width="118" height="8" rx="4" fill="#EEE"/><rect x="278" y="186" width="76" height="8" rx="4" fill="#C2452D"/>
+      <text x="278" y="214" class="gl-w" font-size="10" fill="#978D81">骑手已取餐 · 1.2km</text>
+      <!-- arrow -->
+      <line x1="418" y1="156" x2="458" y2="156" stroke="#B0A595" stroke-width="2" marker-end="url(#glm)"/>
+      <!-- C: lock screen widget -->
+      <text x="474" y="34" class="gl-h">锁屏 · 极小</text>
+      <rect x="474" y="116" width="96" height="80" rx="14" fill="#1C1C1E"/>
+      <text x="522" y="150" text-anchor="middle" class="gl-w" font-size="24" font-weight="800" fill="#FFF">12<tspan font-size="12">分</tspan></text>
+      <text x="522" y="172" text-anchor="middle" class="gl-w" font-size="10" fill="#9A9A9E">🛵 还有</text>
+      <!-- arrow -->
+      <line x1="576" y1="156" x2="616" y2="156" stroke="#B0A595" stroke-width="2" marker-end="url(#glm)"/>
+      <!-- D: dynamic island -->
+      <text x="632" y="34" class="gl-h">灵动岛 · 一瞥</text>
+      <rect x="700" y="140" width="150" height="40" rx="20" fill="#000"/>
+      <circle cx="724" cy="160" r="11" fill="#C2452D"/><text x="724" y="164" text-anchor="middle" font-size="11" fill="#FFF">🛵</text>
+      <text x="838" y="165" text-anchor="end" class="gl-w" font-size="15" font-weight="700" fill="#FFF">12 分钟</text>
+      <text x="775" y="210" text-anchor="middle" class="gl-d">活在屏幕顶端的一颗药丸里</text>
+      <!-- caption strip -->
+      <text x="480" y="280" text-anchor="middle" class="gl-d" style="font-size:12px">信息逐级蒸馏：表面每缩小一档，就只保留更上层的那一个——到灵动岛只剩"还要等多久"</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 10-3 · 同一订单在四种系统表面上的蒸馏 · 本书绘制（示意，非 Apple 官方素材）</span>
+      <span class="art-title">越小的表面，层级越短</span>
+      <span class="how-to-look">从左往右看，每缩小一档就被砍掉一层信息：App 内有地图、菜品、地址、操作；主屏组件砍到只剩送达时间 + 进度；锁屏砍到一个数字"12 分"；灵动岛只剩一个图标 + 一个数字。<strong>这不是"把 App 缩小"，是反复追问"此刻用户真正想知道的那<em>一件</em>事是什么"</strong>——对外卖，自始至终是"还要等多久"。这正是第七章层级原则推到极限的样子：当表面小到只容一行，你被迫只留下金字塔的塔尖。设计小组件，本质是一次残酷的优先级排序。</span>
+    </figcaption>
+  </figure>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>WidgetKit、Live Activity 这些 API 在工程上有几条硬约束，恰好都在强迫你做对设计：① <strong>不是迷你 App</strong>——小组件基本是只读快照，几乎不能交互，点一下就是跳回 App，所以别想把功能塞进去，只能放"信息"；② <strong>必须及时</strong>——一个显示过期 ETA 的组件比没有组件更糟（它在撒谎），所以数据新鲜度是第一需求；③ <strong>尺寸是契约</strong>——系统给你 small/medium/large 几个固定尺寸，每个都要单独设计、单独决定砍到第几层，而不是把大的缩小（缩小 = 第七章说的"羞怯的差异"在空间上的版本）。一句话：<strong>小组件考的不是你会不会画 UI，是你懂不懂自己产品的优先级。</strong></p>
+  </div>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>HIG 的美学立场一句话：<strong>平台是共有的语言，App 是用这门语言说的话。</strong>语法（导航范式、字阶、触达规格）遵守得越严格，你真正想说的那点不同（内容、品牌、独特功能）反而越清晰——这就是"谦逊"的回报，也是第七章"克制"在平台尺度上的重演。</p>
+  </div>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 10</span>
+    <p>挑一个你每天用的 iOS App（微信、支付宝这类"自成平台"的更有意思），做一次 HIG 审计：① 找出三处严格遵守约定的地方（导航范式、返回手势、系统分享…）；② 找出一处明显打破约定的地方，用 10.6 的成本公式评估：这次打破换到了什么？值吗？③ 用一只手操作它的核心流程，记录哪些高频按钮落在"费劲区"。④ <strong>蒸馏练习：</strong>为你自己的产品设计一个锁屏小组件——强制只能放一个数字 + 一行字。逼问自己：用户瞥一眼最想知道的那<em>一件</em>事是什么？答不出来，说明你还没想清楚产品的核心价值。把结论写进 swipe file——你正在用 HIG 作者的眼睛看 App。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="chapter9.html"><span class="dir">← 上一章</span>第九章 · Web App 的 UI/UX</a>
+    <a class="next" href="chapter11.html"><span class="dir">下一章 →</span>第十一章 · Android 设计：Material Design</a>
+  </nav>
+
+</div>
+</body>
+</html>

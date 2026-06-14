@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第二章 · 形式：比例、构图与节奏 — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter1.html">← 第一章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[2] · part 1 / 鉴赏的基础</p>
+    <h1>形式：比例、构图与节奏</h1>
+    <div class="epigraph">
+      绘画里有比题材重要得多的东西——那就是形式。
+      <cite>莫里斯·德尼（Maurice Denis），画家，1890</cite>
+    </div>
+  </header>
+
+  <p>上一章结尾你做了一个练习：说出一个 App"哪里好看"，并且发现自己缺词汇。本章开始安装词汇表的第一组，也是最重要的一组：<span class="term">形式（form）</span>——一件作品中与"画的是什么"无关的那部分视觉组织。把一幅画眯起眼睛看到模糊、只剩下大块的明暗和形状，剩下的就是形式。</p>
+  <p>先记住这个反直觉的事实：<strong>对观感的影响，形式通常大于内容。</strong>同一份数据，排版混乱时没人想读；同一个故事，构图失衡的电影画面会让人莫名烦躁。本章给你四个分析形式的维度：<strong>平衡、比例、路径、节奏</strong>。它们适用于一幅油画，也同样适用于一个登录页。</p>
+
+  <h2><span class="sec-no">2.1</span>平衡：每个元素都有视觉重量</h2>
+  <p>画面里的每个元素都带着一个看不见的属性：<span class="term">视觉重量（visual weight）</span>。它决定这个元素能吸走多少注意力。影响它的因素可以列成一张表：</p>
+
+  <table>
+    <tr><th>因素</th><th>更重</th><th>更轻</th></tr>
+    <tr><td>大小</td><td>大</td><td>小</td></tr>
+    <tr><td>明暗对比</td><td>与背景反差大</td><td>与背景接近</td></tr>
+    <tr><td>色彩</td><td>饱和、暖色（红、橙）</td><td>灰、冷色</td></tr>
+    <tr><td>位置</td><td>远离中心、靠上</td><td>靠近中心、靠下</td></tr>
+    <tr><td>密度</td><td>细节多、纹理复杂</td><td>平坦、空白</td></tr>
+    <tr><td>形状</td><td>不规则、倾斜</td><td>规则、水平垂直</td></tr>
+  </table>
+
+  <p>所谓<strong>平衡</strong>，就是这些重量在画面中的力矩之和趋近于零。最简单的方案是对称：左右镜像，重量自动相等。对称传达稳定、庄严、权威——所以教堂立面、法院大楼、奢侈品牌官网都爱用它。</p>
+
+  <figure class="art">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/%C3%9Altima_Cena_-_Da_Vinci_5.jpg/960px-%C3%9Altima_Cena_-_Da_Vinci_5.jpg" alt="达·芬奇《最后的晚餐》">
+    <figcaption>
+      <span class="art-meta">Leonardo da Vinci · The Last Supper · 1495–1498 · 米兰恩宠圣母堂 · 公有领域</span>
+      <span class="art-title">《最后的晚餐》</span> —— 对称构图的教科书，但伟大之处在于对称之中的不对称。
+      <span class="how-to-look">① 整个房间的透视线（天花板、墙上挂毯的边缘）全部汇聚到基督的头部——他不需要更大或更亮，几何本身宣布了谁是主角；② 基督本人是一个安静的等腰三角形，两侧十二门徒却分成 4 组、每组 3 人，姿态剧烈翻涌——秩序（对称、三角形）压住骚动（门徒的惊惶），形式直接讲出了"背叛消息落入晚餐"这个瞬间；③ 数一下分组：4 组 × 3 人，节奏感我们将在 2.4 节再谈。</span>
+    </figcaption>
+  </figure>
+
+  <p>但对称是昂贵的：它要求内容恰好能镜像。更通用的方案是<strong>非对称平衡</strong>——用一个小而重的元素去抵消一个大而轻的元素，就像上一章蒙德里安那个角落里的小蓝块。非对称平衡更有生命力，因为它带着张力："差一点就倒，但就是不倒。"</p>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>典型的产品落地页就是一道非对称平衡题：左边一大段标题文案（大而轻），右边一张产品截图（小而密、重）。如果你照抄这种布局却"感觉不对"，八成是两侧视觉重量失衡——文案太弱或截图太空。调平的手段就在上面那张表里：加大字重、提高截图对比度、移动元素离中线的距离（力臂）。Flexbox 的 <code>justify-content</code> 只能对齐盒子，平衡的是重量，不是几何。</p>
+  </div>
+
+  <h2><span class="sec-no">2.2</span>比例：黄金分割的真相</h2>
+  <p>没有哪个美学概念比<span class="term">黄金分割（φ ≈ 1.618）</span>被神化得更厉害。先讲清楚它真实的部分：把一条线段分成 a &gt; b 两段，使 a/b = (a+b)/a，解出来的比值就是 φ。它确实优雅——φ 的倒数是 φ−1，平方是 φ+1——欧几里得就研究过它，文艺复兴时期数学家帕乔利为它写了专著《神圣比例》，达·芬奇画了插图。</p>
+
+  <figure class="art">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Da_Vinci_Vitruve_Luc_Viatour.jpg/960px-Da_Vinci_Vitruve_Luc_Viatour.jpg" alt="达·芬奇《维特鲁威人》" style="max-width:420px">
+    <figcaption>
+      <span class="art-meta">Leonardo da Vinci · Vitruvian Man · c. 1490 · 威尼斯学院美术馆 · 公有领域</span>
+      <span class="art-title">《维特鲁威人》</span> —— "人体即比例"的文艺复兴宣言。
+      <span class="how-to-look">这张图的本质是一道几何证明题：同一个人体，手脚张开时外接一个圆（圆心在肚脐），站直时外接一个正方形（中心在生殖器）。达·芬奇在验证古罗马建筑师维特鲁威的断言——人体各部分之间存在稳定的整数比与可作图的关系。重点不是"人体藏着 φ"（它并不精确），而是这个信念本身：<em>美是可度量的，度量是可设计的。</em>这个信念是一切栅格系统的祖先。</span>
+    </figcaption>
+  </figure>
+
+  <p>然后是需要祛魅的部分："鹦鹉螺壳是黄金螺线"（实测不是）、"蒙娜丽莎处处黄金分割"（事后往上套矩形罢了）、"苹果 logo 由黄金圆构成"（设计师本人否认过这种解读的必要性）。心理学实验（自费希纳 1876 年以来多次重复）也没有发现人类对黄金矩形有稳定偏好。</p>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>比例的真正规则不是"使用某个魔法数字"，而是：<strong>有意识地选定一个比例系统，然后处处坚持它。</strong>φ 可以，4:3 可以，1.25 的模数字阶也可以。美感来自系统的一致性，不来自数字的神性。随手 13px、随手 17px 的页面之所以丑，不是因为没用 φ，是因为它根本没有系统。</p>
+  </div>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 320" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .pr-label { font: 600 13px 'JetBrains Mono', monospace; fill: #5A524A; }
+        .pr-title { font: 700 14px 'Noto Sans SC', sans-serif; fill: #211D19; }
+      </style>
+      <!-- 1:1 -->
+      <g transform="translate(40,60)">
+        <rect width="160" height="160" fill="none" stroke="#2D5A6B" stroke-width="3"/>
+        <text x="80" y="190" text-anchor="middle" class="pr-label">1 : 1</text>
+        <text x="80" y="212" text-anchor="middle" class="pr-title">头像 · Instagram</text>
+      </g>
+      <!-- 4:3 -->
+      <g transform="translate(250,80)">
+        <rect width="186" height="140" fill="none" stroke="#B98A2F" stroke-width="3"/>
+        <text x="93" y="170" text-anchor="middle" class="pr-label">4 : 3</text>
+        <text x="93" y="192" text-anchor="middle" class="pr-title">传统照片 · iPad</text>
+      </g>
+      <!-- 3:2 -->
+      <g transform="translate(486,86)">
+        <rect width="200" height="133" fill="none" stroke="#C2452D" stroke-width="3"/>
+        <text x="100" y="163" text-anchor="middle" class="pr-label">3 : 2</text>
+        <text x="100" y="185" text-anchor="middle" class="pr-title">35mm 胶片 · 卡片</text>
+      </g>
+      <!-- 16:9 -->
+      <g transform="translate(726,104)">
+        <rect width="200" height="112" fill="none" stroke="#211D19" stroke-width="3"/>
+        <text x="100" y="142" text-anchor="middle" class="pr-label">16 : 9</text>
+        <text x="100" y="164" text-anchor="middle" class="pr-title">视频 · 横幅</text>
+      </g>
+      <text x="480" y="36" text-anchor="middle" class="pr-title" style="font-size:16px">常用比例族：选一个，全站坚持</text>
+      <text x="480" y="296" text-anchor="middle" class="pr-label">越扁，越叙事（电影感）；越方，越静物（对象感）</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 2-1 · 实用比例族 · 本书绘制</span>
+      <span class="art-title">设计中真正常用的比例</span>
+      <span class="how-to-look">同一组卡片混用 4:3 和 16:9 的缩略图，是信息流界面最常见的"说不出哪里不对"。检查你正在做的项目：图片容器的宽高比有几种？能砍到一种吗？</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">2.3</span>路径：引导线、三分法与负空间</h2>
+  <p>眼睛看画不是一次"全量加载"，而是沿着一条路径的"流式读取"。好的构图会预设这条路径。上一章结尾我们在《神奈川冲浪里》留了一个钩子，现在兑现它——这次直接把分析线画在画上：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 653" xmlns="http://www.w3.org/2000/svg">
+      <image href="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Tsunami_by_hokusai_19th_century.jpg/960px-Tsunami_by_hokusai_19th_century.jpg" width="960" height="653"/>
+      <!-- 三分法网格 -->
+      <g stroke="#FAF7F0" stroke-width="2" stroke-dasharray="10 8" opacity=".75">
+        <line x1="320" y1="0" x2="320" y2="653"/>
+        <line x1="640" y1="0" x2="640" y2="653"/>
+        <line x1="0" y1="218" x2="960" y2="218"/>
+        <line x1="0" y1="435" x2="960" y2="435"/>
+      </g>
+      <!-- 浪的怀抱曲线 → 指向富士山 -->
+      <path d="M 150 80 C 60 280, 260 430, 520 430" fill="none" stroke="#C2452D" stroke-width="5" opacity=".85"/>
+      <circle cx="545" cy="430" r="46" fill="none" stroke="#C2452D" stroke-width="4" opacity=".9"/>
+      <g font-family="'Noto Sans SC',sans-serif" font-size="20" font-weight="700">
+        <text x="100" y="52" fill="#FAF7F0" stroke="#211D19" stroke-width="3" paint-order="stroke">最大的动：浪头（左上交点附近）</text>
+        <text x="600" y="500" fill="#FAF7F0" stroke="#211D19" stroke-width="3" paint-order="stroke">最小的静：富士山（视线终点）</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 2-2 · 葛飾北斎《神奈川沖浪裏》构图分析 · 底图公有领域，分析线为本书绘制</span>
+      <span class="art-title">一条被设计好的视线路径</span>
+      <span class="how-to-look">白色虚线是<strong>三分法</strong>网格：浪头骑在左上交点附近，富士山压着下三分线——重要元素放在三分线及其交点上，是"省事的非对称平衡"，至今仍是手机相机取景网格的默认设置。红线是浪的内弧：一条巨大的<strong>引导线</strong>，把视线从画面最高潮一路护送到富士山。注意富士山周围全是相对平静的海面与天空——<strong>负空间</strong>像舞台追光一样把这座小山隔离出来。动与静、大与小、近与远，全部锁进一条视线路径。这就是它成为世界名作的形式层原因。</span>
+    </figcaption>
+  </figure>
+
+  <p>三个术语正式入册：<span class="term">引导线（leading lines）</span>——画面中引导视线移动的线性结构，可以是真实的线（道路、栏杆），也可以是隐含的线（目光方向、动势）；<span class="term">三分法（rule of thirds）</span>——把画面九宫格化，重物上交点；<span class="term">负空间（negative space）</span>——主体之外的"空"，它不是浪费，是给主体让出的呼吸和聚光。</p>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>界面同样有视线路径，而且高度可预测：信息密度均匀时，西文/中文用户按 <strong>F 形</strong>扫描页面（眼动研究的稳定结论）；有明确层级时，视线按"重量排序"跳跃——最大标题 → 高对比按钮 → 图片 → 正文。所以"把 CTA 按钮放哪"不是玄学：放在视线路径的必经之地，并给它全页独一份的视觉重量。而负空间就是 UI 里的 <code>padding</code> 与留白——下次想"这一块好空，塞点什么"时，想想富士山。</p>
+  </div>
+
+  <h2><span class="sec-no">2.4</span>节奏：重复，与打破重复</h2>
+  <p>形式的第四个维度是时间性的：<span class="term">节奏（rhythm）</span>——相似元素以可感知的规律重复。柱廊的柱距、窗格的阵列、列表的行高，都是视觉节拍。节奏让画面可预测，从而可理解；但<strong>纯粹的重复是单调，节奏的高级用法是用重复建立预期，再用一次精确的变化打破它</strong>——音乐里这叫切分音，界面里这叫强调。</p>
+
+  <figure class="art">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.png/960px-A_Sunday_on_La_Grande_Jatte%2C_Georges_Seurat%2C_1884.png" alt="修拉《大碗岛的星期天下午》">
+    <figcaption>
+      <span class="art-meta">Georges Seurat · A Sunday on La Grande Jatte · 1884–1886 · 芝加哥艺术博物馆 · 公有领域</span>
+      <span class="art-title">《大碗岛的星期天下午》</span> —— 一幅几乎是"用节奏作曲"的画。
+      <span class="how-to-look">数一数画面里重复的母题：撑开的阳伞至少八把、相似剪影的人物一排、树干的竖直线、还有几条狗。修拉把休闲的午后处理成了近乎机械的节拍——所有人像音符一样落在网格上。然后找变化：正中那个奔跑的小女孩，是全画唯一的动态，也是少数没有打伞的人——一个精确的切分音。顺带一提：整幅画由数百万个纯色小点构成（点彩派），颜色在你的视网膜上而不是调色板上混合——这是第三章的预告。</span>
+    </figcaption>
+  </figure>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">均匀 = 单调</span>
+      <svg viewBox="0 0 300 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#FAF7F0"/>
+        <g fill="#D8CFBC">
+          <rect x="30" y="20" width="240" height="28" rx="4"/>
+          <rect x="30" y="62" width="240" height="28" rx="4"/>
+          <rect x="30" y="104" width="240" height="28" rx="4"/>
+          <rect x="30" y="146" width="240" height="28" rx="4"/>
+          <rect x="30" y="188" width="240" height="14" rx="4"/>
+        </g>
+      </svg>
+      <p class="note">所有条目同样大小、同样间距、同样颜色：有节拍，没有音乐。视线无处落脚，每一行都在喊"我不重要"。</p>
+    </div>
+    <div class="good">
+      <span class="tag">重复 + 一次打破</span>
+      <svg viewBox="0 0 300 220" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="220" fill="#FAF7F0"/>
+        <rect x="30" y="20" width="240" height="46" rx="4" fill="#C2452D"/>
+        <rect x="44" y="36" width="120" height="14" rx="3" fill="#FAF7F0" opacity=".92"/>
+        <g fill="#D8CFBC">
+          <rect x="30" y="86" width="240" height="28" rx="4"/>
+          <rect x="30" y="128" width="240" height="28" rx="4"/>
+          <rect x="30" y="170" width="240" height="28" rx="4"/>
+        </g>
+      </svg>
+      <p class="note">同样的列表，第一项被放大并换色：节奏先建立秩序，唯一的变化自动成为焦点。注意打破只发生一次——切分音满地都是时，就没有节拍了。</p>
+    </div>
+  </div>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>第〇章的 8px 间距网格（8/16/24/32/48/64）就是界面的节拍器：所有间距都是同一拍子的整数倍，页面就有了稳定的"低音"。代码里你早就懂这件事——一致的缩进就是节奏，<code>gofmt</code> 强制全世界的 Go 代码同一个节拍。而一个 <code>// HACK:</code> 注释之所以扎眼，正因为它打破了格式的均匀——这是你每天都在阅读的切分音。</p>
+  </div>
+
+  <h2><span class="sec-no">2.5</span>格式塔：大脑替你做的预处理</h2>
+  <p>前四节都假设了一件事却没点破：为什么把元素"靠近"就成了一组？为什么蓝块和红线"挪一下"整个画面就垮了？答案来自二十世纪初的<span class="term">格式塔心理学（Gestalt psychology）</span>，它的一句话总结是：<strong>整体不是部分之和，大脑在你意识到之前就已经把零散的视觉信号组织成了结构。</strong>这不是审美偏好，是知觉的出厂设置——所以它对每个人都生效，也因此成了设计能依赖的最底层物理规律。下面五条法则，是这套"出厂设置"里对设计最有用的几条：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 250" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .gz-t { font: 700 13px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .gz-d { font: 11px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+      </style>
+      <!-- 1 接近 proximity -->
+      <g transform="translate(20,30)">
+        <text x="85" y="0" text-anchor="middle" class="gz-t">接近 Proximity</text>
+        <g fill="#2D5A6B">
+          <circle cx="22" cy="40" r="7"/><circle cx="44" cy="40" r="7"/><circle cx="66" cy="40" r="7"/>
+          <circle cx="110" cy="40" r="7"/><circle cx="132" cy="40" r="7"/><circle cx="154" cy="40" r="7"/>
+          <circle cx="22" cy="78" r="7"/><circle cx="44" cy="78" r="7"/><circle cx="66" cy="78" r="7"/>
+          <circle cx="110" cy="78" r="7"/><circle cx="132" cy="78" r="7"/><circle cx="154" cy="78" r="7"/>
+        </g>
+        <text x="85" y="118" text-anchor="middle" class="gz-d">距离近=同一组。</text>
+        <text x="85" y="134" text-anchor="middle" class="gz-d">你看到两簇，不是十二个点</text>
+      </g>
+      <!-- 2 相似 similarity -->
+      <g transform="translate(210,30)">
+        <text x="85" y="0" text-anchor="middle" class="gz-t">相似 Similarity</text>
+        <g>
+          <circle cx="22" cy="40" r="7" fill="#2D5A6B"/><circle cx="50" cy="40" r="7" fill="#C2452D"/><circle cx="78" cy="40" r="7" fill="#2D5A6B"/><circle cx="106" cy="40" r="7" fill="#C2452D"/><circle cx="134" cy="40" r="7" fill="#2D5A6B"/>
+          <circle cx="22" cy="68" r="7" fill="#2D5A6B"/><circle cx="50" cy="68" r="7" fill="#C2452D"/><circle cx="78" cy="68" r="7" fill="#2D5A6B"/><circle cx="106" cy="68" r="7" fill="#C2452D"/><circle cx="134" cy="68" r="7" fill="#2D5A6B"/>
+          <circle cx="22" cy="96" r="7" fill="#2D5A6B"/><circle cx="50" cy="96" r="7" fill="#C2452D"/><circle cx="78" cy="96" r="7" fill="#2D5A6B"/><circle cx="106" cy="96" r="7" fill="#C2452D"/><circle cx="134" cy="96" r="7" fill="#2D5A6B"/>
+        </g>
+        <text x="85" y="128" text-anchor="middle" class="gz-d">同色=同类。你看到的是</text>
+        <text x="85" y="144" text-anchor="middle" class="gz-d">红蓝竖列，而非横行</text>
+      </g>
+      <!-- 3 闭合 closure -->
+      <g transform="translate(400,30)">
+        <text x="85" y="0" text-anchor="middle" class="gz-t">闭合 Closure</text>
+        <g fill="none" stroke="#211D19" stroke-width="6">
+          <path d="M 50 30 A 35 35 0 1 1 49 30"/>
+        </g>
+        <rect x="40" y="20" width="30" height="90" fill="#F1EBDE"/>
+        <g fill="#C2452D"><path d="M 110 35 L 150 35 L 150 45 L 120 45 L 120 95 L 150 95 L 150 105 L 110 105 Z"/></g>
+        <text x="85" y="128" text-anchor="middle" class="gz-d">缺口被自动补全。</text>
+        <text x="85" y="144" text-anchor="middle" class="gz-d">你看到完整的圆与方</text>
+      </g>
+      <!-- 4 连续 continuity -->
+      <g transform="translate(590,30)">
+        <text x="85" y="0" text-anchor="middle" class="gz-t">连续 Continuity</text>
+        <path d="M 10 95 C 60 30, 110 30, 160 95" fill="none" stroke="#2D5A6B" stroke-width="3"/>
+        <path d="M 10 45 C 60 110, 110 110, 160 45" fill="none" stroke="#C2452D" stroke-width="3"/>
+        <text x="85" y="128" text-anchor="middle" class="gz-d">视线沿平滑路径走，</text>
+        <text x="85" y="144" text-anchor="middle" class="gz-d">看到两条曲线交叉而非四段</text>
+      </g>
+      <!-- 5 图底 figure-ground -->
+      <g transform="translate(780,30)">
+        <text x="85" y="0" text-anchor="middle" class="gz-t">图底 Figure-Ground</text>
+        <rect x="20" y="20" width="130" height="90" fill="#211D19"/>
+        <path d="M 60 20 C 45 45, 45 55, 60 65 C 45 75, 45 95, 60 110 L 60 20 Z" fill="#FAF7F0"/>
+        <path d="M 110 20 C 125 45, 125 55, 110 65 C 125 75, 125 95, 110 110 L 110 20 Z" fill="#FAF7F0"/>
+        <text x="85" y="128" text-anchor="middle" class="gz-d">主体/背景二选一：</text>
+        <text x="85" y="144" text-anchor="middle" class="gz-d">中间白瓶，还是两张侧脸？</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 2-3 · 五条格式塔法则 · 本书绘制</span>
+      <span class="art-title">大脑的默认分组规则</span>
+      <span class="how-to-look">逐格盯 5 秒，你会"抓不住"地看到它在分组——这种不由自主正是关键：<strong>格式塔不是你选择相信的，是你无法不看到的。</strong>回头看《大碗岛》：阳伞成"一群"靠的是相似（同形），人物成排靠的是接近；再看蒙德里安那个挪歪的实验，破坏的其实是图底关系——蓝块离开角落后，剩下的白不再像稳定的"底"，开始抢着当"图"。前四节的所有现象，底层都是这五条。</span>
+    </figcaption>
+  </figure>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>格式塔是界面设计里"免费的信息架构"。<strong>接近</strong>：表单里标签贴紧自己的输入框、远离上一组——不画一条线就分好了组（第七章会专门展开）。<strong>相似</strong>：所有可点击的东西用同一种颜色，用户不用学就知道哪些能点。<strong>闭合</strong>：卡片不必四边都描边，几个对齐的角 + 一致的留白，大脑自动脑补出"一个容器"。<strong>连续</strong>：对齐成一条线的元素被读成"一系列"，这就是栅格为什么有效。<strong>图底</strong>：Modal 压暗背景，就是强行把对话框指派为"图"、其余为"底"。你每天写的每一个 <code>gap</code> 和 <code>border</code>，都在跟这五条出厂设置对话——顺着它写，省一半的分割线。</p>
+  </div>
+
+  <h2><span class="sec-no">2.6</span>把这些维度装进眼睛</h2>
+  <p>本章的维度合成一张随身检查单。看任何东西——画、海报、照片、界面——按顺序问：</p>
+
+  <div class="principle">
+    <span class="no">B</span>
+    <div><h4>平衡 Balance</h4><p>哪里重？哪里轻？重量是否相互抵消？是庄严的对称，还是带张力的非对称？</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">P</span>
+    <div><h4>比例 Proportion</h4><p>主要的形状之间是什么比例关系？这些比例是一个系统，还是一盘散沙？</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">P</span>
+    <div><h4>路径 Path</h4><p>视线第一眼落在哪？然后被引向哪？终点是作者想让你看的东西吗？负空间有没有在为主体让路？</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">R</span>
+    <div><h4>节奏 Rhythm</h4><p>什么在重复？重复建立的预期，在哪里被打破？打破的次数是不是足够少？</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">G</span>
+    <div><h4>分组 Gestalt</h4><p>大脑把哪些东西自动归成了一组？靠的是接近、相似，还是闭合？这个分组是作者想要的，还是意外的副作用？</p></div>
+  </div>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 2</span>
+    <p>两道题。<strong>① 看画：</strong>在 Wikimedia Commons 或任何美术馆网站随便找一幅你从没见过的画，用 B-P-P-R-G 五问各写一句话——不求"对"，只求每一问都有具体所指。<strong>② 看界面：</strong>回到练习 1 你截图的那个 App 首屏，同样五问。这次你应该能把上次写不出的"它就是舒服"翻译成至少两条具体观察，比如"所有卡片同一比例（P），唯一的彩色按钮在视线路径终点（P）"。如果界面在某一问上答不出来——比如根本找不到视线路径——恭喜，你发现了它的第一个设计缺陷。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="chapter1.html"><span class="dir">← 上一章</span>第一章 · 什么是美</a>
+    <a class="next" href="chapter3.html"><span class="dir">下一章 →</span>第三章 · 色彩：从波长到情绪</a>
+  </nav>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第七章 · 从画布到屏幕：UI 设计七原则 — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter6.html">← 第六章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[7] · part 2 / 程序员的界面美学</p>
+    <h1>从画布到屏幕：UI 设计七原则</h1>
+    <div class="epigraph">
+      好的设计是尽可能少的设计。少，但是更好——因为它专注于本质，而不让产品背负多余的负担。
+      <cite>迪特·拉姆斯（Dieter Rams），"好设计十诫"第十条</cite>
+    </div>
+  </header>
+
+  <p>欢迎来到画布的另一边。前六章你是 reviewer，从这一章起你是 author。好消息：<strong>不需要学任何新东西。</strong>界面设计的全部原则，都是第一部分那些概念在屏幕上的特化——本章把它们编译成七条可执行的规则，每条都给出"违反 vs 遵守"的并置样例。先看映射关系：</p>
+
+  <table>
+    <tr><th>UI 原则</th><th>源自第一部分</th><th>一句话</th></tr>
+    <tr><td>① 层级</td><td>视觉重量（2.1）· 光的分配（5.1）</td><td>重要的东西必须看起来重要</td></tr>
+    <tr><td>② 对齐</td><td>古腾堡的栅格（4.2）</td><td>每个元素都该有看不见的轴线</td></tr>
+    <tr><td>③ 亲密性</td><td>负空间（2.3）</td><td>距离表达关系</td></tr>
+    <tr><td>④ 对比</td><td>明度管层级（3.1）</td><td>不同就要明显不同</td></tr>
+    <tr><td>⑤ 留白</td><td>万神殿的"空"（5.4）</td><td>空白是功能，不是浪费</td></tr>
+    <tr><td>⑥ 一致性</td><td>设计系统（第〇章）· 光源一致（5.2）</td><td>同类事物同样对待</td></tr>
+    <tr><td>⑦ 克制</td><td>强调 ≤ 10%（3.4）· 切分音（2.4）</td><td>每多强调一处，处处少一分</td></tr>
+  </table>
+
+  <h2><span class="sec-no">7.1</span>层级：重要的必须看起来重要</h2>
+  <p>用户不读界面，用户扫界面。层级的任务是让 0.5 秒的一瞥就能回答：这页讲什么？我能做什么？最重要的行动是哪个？做法只有一种：把视觉重量（大小、字重、对比、颜色）按信息的重要性<strong>单调递减</strong>地分配。</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">人人平等 = 没有层级</span>
+      <svg viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="200" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#211D19">
+          <text x="24" y="40">年度报告已生成</text>
+          <text x="24" y="70">报告包含 12 个月的数据</text>
+          <text x="24" y="100">生成时间 2026-06-11 14:02</text>
+          <text x="24" y="130">点击下载查看完整内容</text>
+          <text x="24" y="160">下载 PDF</text>
+        </g>
+      </svg>
+      <p class="note">五行字同字号同字重同颜色：标题、正文、时间戳、按钮在视觉上完全平等。用户必须逐行阅读才能找到那个唯一的动作。</p>
+    </div>
+    <div class="good">
+      <span class="tag">重量随重要性递减</span>
+      <svg viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="200" fill="#FAF7F0"/>
+        <text x="24" y="48" font-family="'Noto Sans SC',sans-serif" font-size="20" font-weight="700" fill="#211D19">年度报告已生成</text>
+        <text x="24" y="76" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#5A524A">包含 12 个月的数据</text>
+        <text x="24" y="96" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#978D81">2026-06-11 14:02</text>
+        <rect x="24" y="120" width="118" height="40" rx="6" fill="#C2452D"/>
+        <text x="83" y="145" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="14" font-weight="700" fill="#FAF7F0">下载 PDF</text>
+      </svg>
+      <p class="note">同样的五条信息，四级重量：大粗标题 → 灰色正文 → 更小更淡的时间戳 → 全页唯一的色块按钮。扫一眼即知全部。</p>
+    </div>
+  </div>
+
+  <h2><span class="sec-no">7.2</span>对齐：每个元素都该有轴线</h2>
+  <p>古腾堡的两栏在五百年后变成了你的 flexbox。规则没变：<strong>页面上任何两个元素之间都应该存在可指认的对齐关系</strong>——共享左边缘、共享基线、共享中轴。对齐创造的"看不见的线"就是秩序感的最大来源；反过来，每多一条对不齐的轴，页面就多一分说不出的散。</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">四条轴各自为政</span>
+      <svg viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="200" fill="#FAF7F0"/>
+        <text x="150" y="42" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="17" font-weight="700" fill="#211D19">个人设置</text>
+        <text x="24" y="80" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#5A524A">用户名</text>
+        <rect x="100" y="64" width="160" height="26" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+        <text x="48" y="120" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#5A524A">邮箱</text>
+        <rect x="88" y="104" width="180" height="26" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+        <rect x="180" y="152" width="84" height="32" rx="6" fill="#C2452D"/>
+        <text x="222" y="173" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#FAF7F0">保存</text>
+      </svg>
+      <p class="note">标题居中、两个标签左缘不同、两个输入框左缘也不同、按钮又靠右：五个元素四条轴。每个位置单看都"差不多"，合起来就是散。</p>
+    </div>
+    <div class="good">
+      <span class="tag">一条左轴贯穿到底</span>
+      <svg viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="200" fill="#FAF7F0"/>
+        <line x1="24" y1="16" x2="24" y2="190" stroke="#C2452D" stroke-width="1" stroke-dasharray="4 4" opacity=".45"/>
+        <text x="24" y="42" font-family="'Noto Sans SC',sans-serif" font-size="17" font-weight="700" fill="#211D19">个人设置</text>
+        <text x="24" y="74" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">用户名</text>
+        <rect x="24" y="82" width="252" height="26" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+        <text x="24" y="132" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">邮箱</text>
+        <rect x="24" y="140" width="252" height="26" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+        <rect x="24" y="176" width="84" height="20" rx="5" fill="#C2452D"/>
+        <text x="66" y="190" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#FAF7F0">保存</text>
+      </svg>
+      <p class="note">所有元素挂在同一条左轴上（虚线是被显形的"看不见的线"）。没有任何元素变得更好看，但整体立刻安定。<strong>对齐是免费的美感。</strong></p>
+    </div>
+  </div>
+
+  <h2><span class="sec-no">7.3</span>亲密性：距离表达关系</h2>
+  <p>格式塔心理学一百年前就证明：<strong>大脑自动把靠近的东西理解为一组。</strong>这意味着间距不是空隙，是语法——标签和它的输入框必须比和上一个输入框更近；组内间距必须明显小于组间间距。违反这条语法，用户就得靠读文字来推断结构，而那本该是空间免费提供的。</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">等距 = 无结构</span>
+      <svg viewBox="0 0 300 210" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="210" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">
+          <text x="24" y="34">收件人姓名</text>
+          <rect x="24" y="42" width="252" height="22" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+          <text x="24" y="90">收件人电话</text>
+          <rect x="24" y="98" width="252" height="22" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+          <text x="24" y="146">发票抬头</text>
+          <rect x="24" y="154" width="252" height="22" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+        </g>
+      </svg>
+      <p class="note">"收件人"两项和"发票"一项毫无空间区分，三个字段等距排列——结构信息只存在于文字里，空间一言不发。</p>
+    </div>
+    <div class="good">
+      <span class="tag">组内紧 · 组间松</span>
+      <svg viewBox="0 0 300 210" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="210" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">
+          <text x="24" y="28" font-weight="700" fill="#211D19">收货信息</text>
+          <text x="24" y="48">姓名</text>
+          <rect x="24" y="54" width="252" height="22" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+          <text x="24" y="96">电话</text>
+          <rect x="24" y="102" width="252" height="22" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+          <text x="24" y="162" font-weight="700" fill="#211D19">发票</text>
+          <text x="24" y="182">抬头</text>
+          <rect x="24" y="188" width="252" height="22" rx="4" fill="#FFF" stroke="#D8CFBC"/>
+        </g>
+      </svg>
+      <p class="note">同样三个字段：组内 8px 级间距，组间 32px 级间距，再加两个小组标题。不画一条分割线、不加一个边框，结构已经清清楚楚——<strong>用间距分组，分割线是最后手段。</strong></p>
+    </div>
+  </div>
+
+  <h2><span class="sec-no">7.4</span>对比：不同就要明显不同</h2>
+  <p>排版界的老格言：<strong>要么完全一样，要么明显不同（don't be a wimp）。</strong>两个字号差 2px、两个灰色差 5% 明度、主按钮和次按钮几乎同色——这种"羞怯的差异"最伤层级：用户能察觉有差别，却读不出差别的含义。对比一旦决定使用，就要大到不容误读。</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">羞怯的差异</span>
+      <svg viewBox="0 0 300 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="140" fill="#FAF7F0"/>
+        <text x="24" y="44" font-family="'Noto Sans SC',sans-serif" font-size="15" fill="#3A3530">确认删除这 3 个文件？</text>
+        <rect x="24" y="72" width="116" height="38" rx="6" fill="#B9B0A3"/>
+        <text x="82" y="96" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#FAF7F0">取消</text>
+        <rect x="156" y="72" width="116" height="38" rx="6" fill="#A8978E"/>
+        <text x="214" y="96" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#FAF7F0">删除</text>
+      </svg>
+      <p class="note">两个按钮明度几乎相同：哪个是危险动作？哪个是安全退路？差异小到无法承载语义，用户只能赌。</p>
+    </div>
+    <div class="good">
+      <span class="tag">大到不容误读</span>
+      <svg viewBox="0 0 300 140" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="140" fill="#FAF7F0"/>
+        <text x="24" y="44" font-family="'Noto Sans SC',sans-serif" font-size="15" font-weight="700" fill="#211D19">确认删除这 3 个文件？</text>
+        <rect x="24" y="72" width="116" height="38" rx="6" fill="none" stroke="#B9B0A3" stroke-width="1.5"/>
+        <text x="82" y="96" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#5A524A">取消</text>
+        <rect x="156" y="72" width="116" height="38" rx="6" fill="#C2452D"/>
+        <text x="214" y="96" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FAF7F0">删除</text>
+      </svg>
+      <p class="note">实心色块 vs 描边幽灵按钮：主次一目了然，且危险动作占据了全部视觉重量——犹豫的成本被设计转移给了更安全的那个选项。</p>
+    </div>
+  </div>
+
+  <h2><span class="sec-no">7.5</span>留白：空白是功能</h2>
+  <p>留白最常死于两种好意："屏幕这么贵，多放点信息"和"这里好空，加个 banner 吧"。回想万神殿：那个空旷的球体空间本身就是体验。界面同理——<strong>留白是层级的放大器</strong>（被空白包围的元素自动升级为焦点）、<strong>是分组的语法</strong>（7.3）、<strong>也是品质的信号</strong>：奢侈品店和折扣卖场的区别，一半是货架间距。</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">填满every像素</span>
+      <svg viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="200" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif">
+          <rect x="6" y="6" width="288" height="30" fill="#C2452D"/>
+          <text x="150" y="26" text-anchor="middle" font-size="12" fill="#FFF">限时特惠！全场五折最后一天！</text>
+          <rect x="6" y="40" width="140" height="72" fill="#E0D8C8"/>
+          <rect x="152" y="40" width="142" height="72" fill="#E0D8C8"/>
+          <text x="12" y="126" font-size="11" fill="#211D19">爆款直降 | 新人礼包 | 签到领币</text>
+          <rect x="6" y="134" width="92" height="28" fill="#B98A2F"/>
+          <rect x="102" y="134" width="92" height="28" fill="#2D5A6B"/>
+          <rect x="198" y="134" width="96" height="28" fill="#7B4E9B"/>
+          <text x="12" y="182" font-size="11" fill="#211D19">猜你喜欢：更多商品正在加载中…</text>
+          <rect x="6" y="188" width="288" height="8" fill="#E0D8C8"/>
+        </g>
+      </svg>
+      <p class="note">每一寸都被占据，元素之间只剩 4–6px 的缝。没有任何东西是焦点，用户的眼睛找不到入口，也找不到出口——只想关掉。</p>
+    </div>
+    <div class="good">
+      <span class="tag">让一个东西呼吸</span>
+      <svg viewBox="0 0 300 200" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="200" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif">
+          <rect x="86" y="40" width="128" height="78" rx="8" fill="#E0D8C8"/>
+          <text x="150" y="146" text-anchor="middle" font-size="15" font-weight="700" fill="#211D19">本周精选</text>
+          <text x="150" y="166" text-anchor="middle" font-size="11" fill="#978D81">每周四更新 · 仅一件</text>
+        </g>
+      </svg>
+      <p class="note">同一块屏幕只放一件事，四面留足空白：它不需要喊，空白替它完成了全部强调。"少而大声" 永远胜过 "多而嘈杂"。</p>
+    </div>
+  </div>
+
+  <h2><span class="sec-no">7.6</span>一致性：同类事物同样对待</h2>
+  <p>第〇章讲过：设计系统是界面的类型系统。一致性就是它的运行时检查——<strong>所有同类元素（按钮、卡片、间距、圆角、图标线宽）必须长得相同；所有看起来相同的元素必须行为相同。</strong>违反前者，界面显得廉价；违反后者，用户被欺骗。每一处不一致都在消耗用户对"这个世界有规则"的信任，和阴影方向乱掉（5.2）是同一种崩塌。</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">五个组件五种方言</span>
+      <svg viewBox="0 0 300 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="150" fill="#FAF7F0"/>
+        <rect x="24" y="24" width="80" height="34" rx="0" fill="#C2452D"/>
+        <rect x="116" y="24" width="80" height="34" rx="17" fill="#D1543B"/>
+        <rect x="208" y="24" width="80" height="34" rx="6" fill="#B23A28" stroke="#211D19" stroke-width="2"/>
+        <rect x="24" y="84" width="124" height="44" rx="14" fill="#FFF" stroke="#D8CFBC" stroke-width="3"/>
+        <rect x="164" y="84" width="124" height="44" rx="3" fill="#FFF" stroke="#978D81" stroke-width="1" stroke-dasharray="5 3"/>
+      </svg>
+      <p class="note">三个"主按钮"：直角、胶囊、带黑描边，红色还各差一点；两张卡片圆角 14px 和 3px、边框粗细虚实不一。每个单看都说得过去，放在一起像五个外包团队的作品。</p>
+    </div>
+    <div class="good">
+      <span class="tag">一套 token 说到底</span>
+      <svg viewBox="0 0 300 150" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="150" fill="#FAF7F0"/>
+        <rect x="24" y="24" width="80" height="34" rx="6" fill="#C2452D"/>
+        <rect x="116" y="24" width="80" height="34" rx="6" fill="#C2452D"/>
+        <rect x="208" y="24" width="80" height="34" rx="6" fill="none" stroke="#C2452D" stroke-width="1.5"/>
+        <rect x="24" y="84" width="124" height="44" rx="6" fill="#FFF" stroke="#D8CFBC" stroke-width="1"/>
+        <rect x="164" y="84" width="124" height="44" rx="6" fill="#FFF" stroke="#D8CFBC" stroke-width="1"/>
+      </svg>
+      <p class="note">一个圆角值、一个红、一种边框。第三个按钮的"次要"身份用实心/描边表达，而不是发明新形状。<strong>变化只发生在语义需要变化的维度上。</strong></p>
+    </div>
+  </div>
+
+  <h2><span class="sec-no">7.7</span>克制：每多强调一处，处处少一分</h2>
+  <p>最后一条管住前六条。层级、对比、色彩都是零和资源——强调的预算是固定的，花在越多地方，每一处分到的越少。新手界面的标准死法不是"不会设计"，而是"每个元素都被精心设计过"：标题加粗加大加色加图标，按钮渐变投影圆角动画，于是一切精心相互抵消。</p>
+
+  <h2><span class="sec-no">7.8</span>格式塔在界面：免费的分组逻辑</h2>
+  <p>退一步看，前面七条原则有一半其实是同一台引擎在驱动——第二章那五条<span class="term">格式塔法则</span>。层级靠的是图底（让重要的成"图"）、亲密性就是接近、一致性就是相似。把这台引擎单独拎出来用，能解决界面里最常见的两类"说不清的乱"。它们的共同前提是：<strong>大脑一定会分组，问题只是按你设计的方式分，还是按意外的方式分。</strong></p>
+
+  <p>第一类，<strong>相似性 = 可点性的承诺</strong>。用户进入一个界面时，会无意识地寻找"哪些长得一样的东西，行为也一样"。如果可点的元素每个都长得不同，这个承诺就破产了：</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">五个可点元素五种长相</span>
+      <svg viewBox="0 0 300 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="180" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="12">
+          <text x="20" y="34" fill="#2D5A6B" text-decoration="underline">查看详情</text>
+          <text x="120" y="34" fill="#2F7D4F">编辑资料</text>
+          <rect x="200" y="20" width="80" height="22" rx="11" fill="#C2452D"/><text x="240" y="35" text-anchor="middle" fill="#FFF" font-size="11">分享</text>
+          <text x="20" y="78" fill="#211D19">删除账户</text>
+          <text x="120" y="78" fill="#7B4E9B" font-weight="700">导出 ▾</text>
+          <line x1="20" y1="110" x2="280" y2="110" stroke="#E3DBCA"/>
+          <text x="20" y="140" fill="#978D81" font-size="11">蓝、绿、紫、红、黑：到底哪些能点？</text>
+          <text x="20" y="160" fill="#978D81" font-size="11">"删除账户"是纯文本还是按钮？没人知道</text>
+        </g>
+      </svg>
+      <p class="note">五个操作用了五种视觉语言：下划线、纯色字、胶囊、加粗带箭头、看不出是不是链接的黑字。用户必须逐个试探，相似性这条线索被彻底浪费。</p>
+    </div>
+    <div class="good">
+      <span class="tag">一种长相 = 一种行为</span>
+      <svg viewBox="0 0 300 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="180" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="12">
+          <text x="20" y="34" fill="#C2452D">查看详情</text>
+          <text x="120" y="34" fill="#C2452D">编辑资料</text>
+          <text x="220" y="34" fill="#C2452D">分享</text>
+          <text x="20" y="64" fill="#C2452D">导出</text>
+          <text x="120" y="64" fill="#C2452D">删除账户</text>
+          <line x1="20" y1="92" x2="280" y2="92" stroke="#E3DBCA"/>
+          <text x="20" y="120" fill="#211D19">普通说明文字保持墨色，</text>
+          <text x="20" y="140" fill="#211D19">不与动作争夺"可点"的信号。</text>
+          <text x="20" y="162" fill="#978D81" font-size="11">朱砂 = 可点，墨色 = 只读。一条规则学一次</text>
+        </g>
+      </svg>
+      <p class="note">所有可点的统一用朱砂、所有只读的统一用墨色：相似性把"什么能点"这件事，从五次试探压缩成一次学习。这就是第三章"颜色=语义"在交互层的兑现。</p>
+    </div>
+  </div>
+
+  <p>第二类，<strong>当接近不够用时，请出"公共区域"</strong>。格式塔里还有一条 7.3 没展开的法则——<span class="term">公共区域（common region）</span>：处于同一个圈起来的区域内的元素，会被读成一组，<em>哪怕它们离别的东西一样近</em>。当布局逼着你把间距排得均匀（卡片网格、紧凑工具栏）、接近法则失灵时，一块共享的背景就是最强的分组手段：</p>
+
+  <div class="compare">
+    <div class="bad">
+      <span class="tag">等距 = 分组靠猜</span>
+      <svg viewBox="0 0 300 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="180" fill="#FAF7F0"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#5A524A">
+          <g fill="#211D19" font-size="20" font-weight="700"><text x="40" y="60">B</text><text x="110" y="60">I</text><text x="178" y="60">U</text><text x="244" y="60">S</text></g>
+          <g fill="#211D19" font-size="18"><text x="36" y="120">↺</text><text x="104" y="120">↻</text><text x="172" y="120">⤓</text><text x="240" y="120">⎘</text></g>
+          <text x="20" y="160" font-size="11">八个图标均匀排开：撤销/重做和加粗/斜体</text>
+          <text x="20" y="174" font-size="11">挤在同一片节奏里，功能边界消失</text>
+        </g>
+      </svg>
+      <p class="note">字形格式（B I U S）和历史操作（撤销/重做/下载/复制）被排成完全均匀的两行，间距相同——大脑无从知道哪几个是一伙的，只能整片当成"一堆按钮"。</p>
+    </div>
+    <div class="good">
+      <span class="tag">圈起来 = 一目了然成组</span>
+      <svg viewBox="0 0 300 180" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <rect width="300" height="180" fill="#FAF7F0"/>
+        <rect x="20" y="32" width="150" height="40" rx="8" fill="#EFEAE0"/>
+        <rect x="186" y="32" width="94" height="40" rx="8" fill="#EFEAE0"/>
+        <g fill="#211D19" font-size="20" font-weight="700"><text x="36" y="58">B</text><text x="74" y="58">I</text><text x="112" y="58">U</text><text x="142" y="58">S</text></g>
+        <g fill="#211D19" font-size="18"><text x="200" y="58">↺</text><text x="244" y="58">↻</text></g>
+        <rect x="20" y="92" width="94" height="40" rx="8" fill="#EFEAE0"/>
+        <g fill="#211D19" font-size="18"><text x="36" y="118">⤓</text><text x="78" y="118">⎘</text></g>
+        <g font-family="'Noto Sans SC',sans-serif" fill="#978D81" font-size="11">
+          <text x="20" y="158">同样的图标，三块浅底把它们分成</text>
+          <text x="20" y="172">"格式 / 历史 / 文件"三组——不加一条分割线</text>
+        </g>
+      </svg>
+      <p class="note">同样八个图标，用三块几乎不可见的浅色底分成三组。公共区域比分割线更安静、比间距更明确——这正是工具栏、设置分区、卡片为什么有效的底层原因。</p>
+    </div>
+  </div>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>这两条直接对应你写的 CSS。相似性 = 同一个 <code>.link</code> / <code>.btn-primary</code> 类管所有同类元素（而不是给每个按钮单独调样式——那是在亲手制造"五种方言"）。公共区域 = 一个带 <code>background</code> 或 <code>border-radius</code> 的容器 <code>div</code>，它在语义上声明"我里面的是一组"。下次你纠结"这里要不要加条分割线"，先问格式塔：能不能用接近（调 <code>gap</code>）或公共区域（包一层底色）解决？<strong>分割线是最后手段，因为它往画面里加墨水（第九章数据墨水比）；分组本可以免费。</strong></p>
+  </div>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>七原则可以压缩成一句话：<strong>让每一个视觉差异都携带信息；消灭一切不携带信息的差异。</strong>大小不同 = 重要性不同；距离不同 = 关系不同；颜色不同 = 语义不同。当这个等式处处成立，界面就同时拥有了美感和可用性——它们本来就是同一件事的两面（还记得第一章的美即可用性效应吗）。</p>
+  </div>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角 · 七原则自查清单</span>
+    <p>把它当 lint 规则跑你的界面：① 眯眼测试——眯起眼看模糊的屏幕，还能找到焦点吗（层级）？② 画轴测试——能给每个元素指出它对齐的轴吗（对齐）？③ 间距测试——组内距 &lt; 组间距处处成立吗（亲密性）？④ 误读测试——任何两个不同的样式，差异大到不会被当成"也许一样"吗（对比）？⑤ 删除测试——每块空白被删掉后页面会变差吗（留白）？⑥ 词汇表测试——圆角/颜色/字号的取值集合，能在 10 秒内列举完吗（一致性）？⑦ 预算测试——数一数被强调的元素，超过 3 个就砍（克制）。</p>
+  </div>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 7</span>
+    <p>找出你自己写过的、最拿不出手的一个界面（每个程序员都有，通常是后台管理页）。先用 6.3 的四步法 review 它，再用上面七条 lint 逐项过。然后<strong>只允许做三类改动</strong>：调整大小/字重、调整间距、删除元素——不许加任何新东西，不许换配色。改完前后对比截图。绝大多数界面的问题不是缺少设计，是缺少这三类"减法"。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="chapter6.html"><span class="dir">← 上一章</span>第六章 · 鉴赏方法论</a>
+    <a class="next" href="chapter8.html"><span class="dir">下一章 →</span>第八章 · 设计系统：把美工程化</a>
+  </nav>
+
+</div>
+</body>
+</html>

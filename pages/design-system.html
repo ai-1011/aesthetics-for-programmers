@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第〇章 · 本书的设计系统 — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="../index.html">← 目录</a>
+    <span class="book-title">美的源代码</span>
+    <a href="chapter1.html">第一章 →</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[0] · design-system.md</p>
+    <h1>本书的设计系统</h1>
+    <div class="epigraph">
+      约束不是创造力的敌人，而是它的脚手架。
+      <cite>查尔斯·伊姆斯（Charles Eames），设计师</cite>
+    </div>
+  </header>
+
+  <p>在写下第一个字之前，这本书先写了一份 <code>style.css</code>。这不是工程洁癖，而是本书要教的第一课：<strong>美不是灵感的随机输出，而是一组被严格执行的决定。</strong>你将在第八章看到，工业界把这组决定叫作<span class="term">设计系统（Design System）</span>。这一章公开本书自己的设计系统——它只有五种颜色、三种字体、一个 8px 网格，以及十来个组件。读完后，你在本书任何一页看到的任何视觉细节，都可以在这里找到出处。</p>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>设计系统之于界面，相当于类型系统之于代码：它把"什么是允许的"提前声明，把无穷的选择空间压缩成少数合法值。一个页面用了第六种颜色，等同于一次类型错误——也许能跑，但迟早出事。</p>
+  </div>
+
+  <h2><span class="sec-no">0.1</span>色彩：五个语义角色</h2>
+  <p>本书的色彩系统借自中国传统印刷：纸、墨、朱砂、黛青、金。关键不在于这五个色值本身，而在于<strong>每种颜色绑定一个语义角色</strong>——颜色因此变得可预测：看到朱砂红，你就知道这是重点或章号；看到黛青，那一定可以点击。</p>
+
+  <div class="swatch-row">
+    <div class="swatch"><div class="chip" style="background:#FAF7F0; border-bottom:1px solid #E3DBCA"></div><div class="meta"><b>纸</b>#FAF7F0<br>全书底色</div></div>
+    <div class="swatch"><div class="chip" style="background:#211D19"></div><div class="meta"><b>墨</b>#211D19<br>正文文字</div></div>
+    <div class="swatch"><div class="chip" style="background:#C2452D"></div><div class="meta"><b>朱砂</b>#C2452D<br>强调 · 章号</div></div>
+    <div class="swatch"><div class="chip" style="background:#2D5A6B"></div><div class="meta"><b>黛青</b>#2D5A6B<br>链接 · 代码</div></div>
+    <div class="swatch"><div class="chip" style="background:#B98A2F"></div><div class="meta"><b>金</b>#B98A2F<br>高亮 · 练习</div></div>
+  </div>
+
+  <p>注意底色不是纯白 <code>#FFFFFF</code>，文字也不是纯黑 <code>#000000</code>。纯白配纯黑的对比度高达 21:1，长时间阅读会刺眼；暖白配暖黑（约 14:1）既远超无障碍标准（WCAG 要求正文 ≥ 4.5:1），又模拟了纸张的柔和。<em>第一个可以立刻带走的技巧：永远不要在界面里使用纯黑文字配纯白背景。</em></p>
+
+  <h2><span class="sec-no">0.2</span>文字：三个声部</h2>
+  <p>本书只用三种字体，像三种乐器，各司其职：</p>
+
+  <div class="type-specimen"><span class="label">--serif 正文</span><span style="font-size:22px">思源宋体 —— 庄重、适合长文阅读</span></div>
+  <div class="type-specimen"><span class="label">--sans 标签</span><span style="font-family:'Noto Sans SC',sans-serif; font-size:18px">思源黑体 —— 克制、用于图注与导航</span></div>
+  <div class="type-specimen"><span class="label">--mono 代码</span><span style="font-family:'JetBrains Mono',monospace; font-size:17px">JetBrains Mono — precise &amp; honest</span></div>
+
+  <p>字号不是随手定的，而是来自一个公比 1.25 的<span class="term">模数字阶（modular scale）</span>：13 → 15 → 18 → 22 → 28 → 36 → 46 → 58。就像音阶里的音符，相邻字号之间存在固定的比例关系，整个页面因此有了"和声"。正文 18px、行高 2 倍，是为中文长文阅读调校的——汉字是方块字，比拉丁字母需要更宽的行距才能呼吸。</p>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>模数字阶就是字号的"等比数列生成器"：<code>fontSize(n) = base × ratio^n</code>。Tailwind 的 <code>text-sm/base/lg/xl…</code> 就是一个预计算好的字阶。当你不知道标题该用多大时，不要微调像素，去字阶里取下一级。</p>
+  </div>
+
+  <h2><span class="sec-no">0.3</span>空间：8px 网格与版心</h2>
+  <p>本书所有间距都是 8 的倍数：8、16、24、32、40、48、64、96。这条规则消灭了"这里到底空 13px 还是 17px"的纠结——<strong>当所有间距来自同一个节拍，页面自然显得整齐</strong>，哪怕你说不出为什么。</p>
+  <p>正文栏宽 720px，约等于每行 36 个汉字。这是排版学里的<span class="term">行长（measure）</span>：太长，眼睛换行时会迷路；太短，视线跳动太频繁。西文的经验值是每行 45–75 字符，中文约 25–40 字。图版允许"破栏"到 960px——重要的画作值得更大的舞台，这种宽窄变化本身也是一种节奏。</p>
+
+  <h2><span class="sec-no">0.4</span>组件：本书的 UI 词汇表</h2>
+  <p>以下组件构成了本书全部的表达手段。组件少而精确，胜过多而含糊。</p>
+
+  <table>
+    <tr><th>组件</th><th>用途</th><th>设计意图</th></tr>
+    <tr><td><code>figure.art</code> 图版</td><td>真实艺术品 + 图注 + "怎么看"</td><td>每张图必须带鉴赏指引，拒绝装饰性配图</td></tr>
+    <tr><td><code>.callout.dev</code> 程序员视角</td><td>把美学概念翻译成工程语言</td><td>黛青色 = 工程的声音</td></tr>
+    <tr><td><code>.callout.practice</code> 鉴赏练习</td><td>章末动手训练</td><td>金色 = 值得花时间的高亮</td></tr>
+    <tr><td><code>.callout.key</code> 核心概念</td><td>必须记住的结论</td><td>朱砂 = 最高优先级</td></tr>
+    <tr><td><code>.compare</code> 对比并置</td><td>好坏方案并排</td><td>鉴赏力的最快训练法是对比</td></tr>
+    <tr><td><code>.principle</code> 原则块</td><td>编号的设计原则</td><td>等宽数字编号，可被引用</td></tr>
+  </table>
+
+  <p>三种标注框的实物演示：</p>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>朱砂色块只用于全书最重要的结论。一章最多出现两三次——强调的东西一多，就什么都没强调。</p>
+  </div>
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习</span>
+    <p>金色块是留给你的作业。本书的每个练习都可以在 15 分钟内完成，但效果取决于你是否真的动手。</p>
+  </div>
+
+  <h2><span class="sec-no">0.5</span>这套系统背后的四个决定</h2>
+
+  <div class="principle">
+    <span class="no">01</span>
+    <div><h4>像书，不像网页</h4><p>居中单栏、衬线正文、大量留白、没有侧边栏和悬浮按钮。阅读长文时，一切非内容元素都是噪音。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">02</span>
+    <div><h4>每个视觉决定可解释</h4><p>问任何一处"为什么是这样"，答案要么在本章，要么在 style.css 的注释里。不可解释的装饰已被删除。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">03</span>
+    <div><h4>约束优先于灵感</h4><p>五种颜色、三种字体、一个网格。后面十六章无论内容如何变化，都不允许突破这套词汇。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">04</span>
+    <div><h4>图版是一等公民</h4><p>这是一本鉴赏书，画作享受最大版面、最重投影和强制的"怎么看"指引。文字为图让路。</p></div>
+  </div>
+
+  <h2><span class="sec-no">0.6</span>这套系统的边界：自我批判与无障碍</h2>
+  <p>一套设计系统是否成熟，不看它有多自洽，而看它<strong>知不知道自己的边界</strong>。每个系统都是为某个目标优化的，因此必然在别的目标上让步——说不出自己"为什么而优化、以什么为代价"的系统，只是还没遇到打脸的场景。为了示范这种诚实，这本书拿自己开刀，先做一次它最该被审的项：<strong>对比度</strong>（第九章 9.6 会正式讲）。下面是本书全部文字用色在纸色上的真实对比度账本：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .au-s { font-family: 'Noto Sans SC', sans-serif; font-size: 16px; }
+        .au-n { font: 11px 'Noto Sans SC', sans-serif; fill: #978D81; }
+        .au-r { font: 600 13px 'JetBrains Mono', monospace; }
+        .au-u { font: 11px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+      </style>
+      <text x="20" y="26" class="au-n">在纸色 #FAF7F0 上 · 数值为近似对比度 · WCAG 正文要求 ≥ 4.5:1</text>
+      <!-- header -->
+      <line x1="20" y1="40" x2="940" y2="40" stroke="#211D19" stroke-width="1.5"/>
+      <!-- rows -->
+      <g>
+        <!-- ink -->
+        <rect x="20" y="50" width="18" height="18" fill="#211D19"/><text x="48" y="65" class="au-s" fill="#211D19">墨 · 正文示例文字</text>
+        <text x="540" y="65" class="au-r" fill="#2F7D4F" text-anchor="end">≈13:1 ✓</text><text x="560" y="65" class="au-u">正文——稳。</text>
+        <!-- ink-soft -->
+        <rect x="20" y="80" width="18" height="18" fill="#5A524A"/><text x="48" y="95" class="au-s" fill="#5A524A">墨淡 · 次要正文示例</text>
+        <text x="540" y="95" class="au-r" fill="#2F7D4F" text-anchor="end">≈7:1 ✓</text><text x="560" y="95" class="au-u">图注/次要段——达标。</text>
+        <!-- indigo -->
+        <rect x="20" y="110" width="18" height="18" fill="#2D5A6B"/><text x="48" y="125" class="au-s" fill="#2D5A6B">黛青 · 链接示例文字</text>
+        <text x="540" y="125" class="au-r" fill="#2F7D4F" text-anchor="end">≈6:1 ✓</text><text x="560" y="125" class="au-u">链接/代码——达标。</text>
+        <!-- vermilion -->
+        <rect x="20" y="140" width="18" height="18" fill="#C2452D"/><text x="48" y="155" class="au-s" fill="#C2452D">朱砂 · 强调与章号</text>
+        <text x="540" y="155" class="au-r" fill="#B98A2F" text-anchor="end">≈4.4:1 ⚠</text><text x="560" y="155" class="au-u">踩线——只用于大字/粗体，不作正文。</text>
+        <!-- gold -->
+        <rect x="20" y="170" width="18" height="18" fill="#B98A2F"/><text x="48" y="185" class="au-s" fill="#B98A2F">金 · 高亮示例文字</text>
+        <text x="540" y="185" class="au-r" fill="#C2452D" text-anchor="end">≈3:1 ✗</text><text x="560" y="185" class="au-u">不达标——只做着重底纹，绝不作正文色。</text>
+        <!-- ink-faint -->
+        <rect x="20" y="200" width="18" height="18" fill="#978D81"/><text x="48" y="215" class="au-s" fill="#978D81">墨微 · 标注示例文字</text>
+        <text x="540" y="215" class="au-r" fill="#C2452D" text-anchor="end">≈2.6:1 ✗</text><text x="560" y="215" class="au-u">不达标——仅用于页码/元信息等可丢失内容。</text>
+      </g>
+      <line x1="20" y1="232" x2="940" y2="232" stroke="#E3DBCA"/>
+      <text x="20" y="258" class="au-u" style="font-size:12px; fill:#211D19; font-weight:700;">诚实的结论：本书 6 个文字色里有 2 个（金、墨微）和 1 个踩线（朱砂）达不到正文标准——</text>
+      <text x="20" y="278" class="au-u" style="font-size:12px;">这不是 bug，是有意识的边界：它们被严格限制在"丢了也不影响理解"的非正文角色里。说得出口，才叫守住边界。</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 0-2 · 本书调色板的对比度自审 · 本书绘制</span>
+      <span class="art-title">一套系统给自己开的诚实账单</span>
+      <span class="how-to-look">直接用眼睛验证那两行 ✗：金色和墨微的"示例文字"是不是真的比上面几行费劲？这就是 9.6 要消灭的东西。关键不在"本书有没有低对比的颜色"——有；而在<strong>它有没有把这些颜色关进笼子里</strong>：金只做高亮底纹、墨微只标页码、朱砂只上大字。<em>一个色值达不达标是技术问题，一个系统知不知道该把它用在哪，才是品味问题。</em></span>
+    </figcaption>
+  </figure>
+
+  <p>对比度只是其中一项。这套"像书不像网页"的系统，还有几处坦白的代价：① <strong>为沉浸阅读优化，就牺牲了查阅</strong>——没有持久导航、没有搜索、一路长滚动，你想跳到"第九章数据密度那段"并不方便（一个工具型文档绝不该这么设计，但一本书可以）。② <strong>固定 720px 版心</strong>把中文长文行长锁得很舒服，代价是它对"边读边对照代码"这类双栏需求毫无帮助。③ <strong>朱砂同时担任"强调"和"链接悬停"两个角色</strong>，存在轻微的语义张力——严格说一个颜色一个语义，这里为了克制总色数破了一点例。<strong>每一条都是真实的取舍，写出来不是为了道歉，是为了证明：这套系统的每个边界都是被看见、被选择的，而不是被忽略的。</strong></p>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>给你自己的设计系统做同样的体检，两步即可：① <strong>跑一遍对比度</strong>——把你的文字色 × 背景色组合扔进任何对比度检查器（或 axe），像上面这样列出账本，然后给每个不达标的颜色明确写下"它只许出现在哪里"。② <strong>写下一句"优化目标 / 代价"</strong>——"本系统为 ___ 优化，因此在 ___ 上让步"。填不出这句话，说明你还没真正理解自己的系统，只是攒了一堆好看的值。这和给模块写 README 里的"非目标（non-goals）"是同一种成熟度：<strong>知道自己不做什么、不擅长什么，比罗列功能更能体现设计的清醒。</strong></p>
+  </div>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 0</span>
+    <p>两道题。<strong>① 语义一致性：</strong>翻回目录页，找出朱砂色出现的所有位置，验证它们是否真的都是"强调/链接"语义；再看你最常用的一个 App，如果发现同一个红色既表示"删除"又表示"促销"，你就完成了人生第一次设计审查。<strong>② 边界体检：</strong>给你自己项目（或本书）写下那句"为 ___ 优化、在 ___ 上让步"，并把主色板跑一遍对比度，列出哪些颜色该被关进"非正文"的笼子。一套说得出自己边界的系统，已经赢过了大多数。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="../index.html"><span class="dir">← 返回</span>目录</a>
+    <a class="next" href="chapter1.html"><span class="dir">下一章 →</span>第一章 · 什么是美</a>
+  </nav>
+
+</div>
+</body>
+</html>

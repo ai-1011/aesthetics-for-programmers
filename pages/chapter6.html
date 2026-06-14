@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第六章 · 鉴赏方法论：像 code review 一样看作品 — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter5.html">← 第五章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[6] · part 1 / 鉴赏的基础 · 收官</p>
+    <h1>鉴赏方法论：像 code review 一样看作品</h1>
+    <div class="epigraph">
+      我们看到的不是事物本身，我们看到的是我们自己。审美教育的全部目的，是让你先看到事物本身。
+      <cite>改写自阿奈丝·宁（Anaïs Nin）</cite>
+    </div>
+  </header>
+
+  <p>到这里，你的工具箱已经有四层抽屉：<strong>形式</strong>（平衡、比例、路径、节奏），<strong>色彩</strong>（色相、饱和度、明度、语义），<strong>文字</strong>（四参数、层级），<strong>光影空间</strong>（光源、材质、深度）。但工具不等于流程——就像知道所有 lint 规则不等于会做 code review。本章交付第一部分的最后一块：一个把所有工具串起来的<strong>执行顺序</strong>。</p>
+
+  <h2><span class="sec-no">6.1</span>直觉判断的两个 bug</h2>
+  <p>未经训练的观看是这样的：看到作品 → 0.5 秒内产生"喜欢/不喜欢" → 用接下来的全部时间为这个结论找证据。这个流程有两个 bug：<strong>过早评价</strong>——判断发生在观察之前，后续"观察"全是确认偏误；<strong>语境污染</strong>——名气（"这可是梵高"）、价格、题材偏好（"我不爱看宗教画"）在你看清画面之前就写好了结论。</p>
+  <p>艺术教育对此有一个标准修复方案，由美国艺术教育家埃德蒙·费尔德曼（Edmund Feldman）在 1970 年代提出，至今仍是全世界艺术课堂的默认流程——<span class="term">费尔德曼四步法</span>：</p>
+
+  <div class="principle">
+    <span class="no">01</span>
+    <div><h4>描述 Describe — "我看到了什么？"</h4><p>只陈述可见事实，禁止形容词和判断。尺寸、媒介、画了什么、什么颜色、什么位置。像写 bug report 的复现步骤。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">02</span>
+    <div><h4>分析 Analyze — "它是怎么组织的？"</h4><p>动用第二到五章的全部工具：重量怎么平衡？视线怎么被引导？色彩什么关系？光从哪来？仍然不许说好坏。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">03</span>
+    <div><h4>解释 Interpret — "作者为什么这么做？"</h4><p>综合画面证据与背景知识，推断意图：作品想让你感到什么？哪些决定服务于这个目的？付出了什么代价？</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">04</span>
+    <div><h4>评价 Judge — "这些决定成立吗？"</h4><p>到最后一步才允许下判断。而且评价的对象是"决定与代价"，不是"我喜不喜欢"——就像 review 代码评的是方案，不是作者。</p></div>
+  </div>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>把四步法翻译成你熟悉的流程：<strong>描述</strong> = 先把 PR 的 diff 读一遍，搞清楚它改了什么；<strong>分析</strong> = 看实现：数据流、边界条件、模式选择；<strong>解释</strong> = 读 PR 描述和 issue，理解为什么选这个方案、有什么 trade-off；<strong>评价</strong> = 这时候才轮到 approve / request changes。直接跳到第四步的 reviewer，和看一眼画就说"不喜欢"的观众，犯的是同一个错误：<em>对自己没看懂的东西下了结论。</em></p>
+  </div>
+
+  <h2><span class="sec-no">6.2</span>全流程示范：《夜巡》</h2>
+  <p>用一幅信息量足够大的画完整走一遍。这幅你在前文从没见过，正好模拟真实场景——面对陌生作品：</p>
+
+  <figure class="art">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/The_Night_Watch_-_HD.jpg/1280px-The_Night_Watch_-_HD.jpg" alt="伦勃朗《夜巡》">
+    <figcaption>
+      <span class="art-meta">Rembrandt van Rijn · The Night Watch（Militia Company of District II under the Command of Captain Frans Banninck Cocq）· 1642 · 阿姆斯特丹国家博物馆 · 公有领域</span>
+      <span class="art-title">《夜巡》</span> —— 下面四段文字请对照画面逐条验证，这是本书第一次"全武器"鉴赏。
+    </figcaption>
+  </figure>
+
+  <p><strong>第一步 · 描述。</strong>一幅巨大的群像（原作约 3.6 × 4.4 米，人物接近真人大小）。约二十多名持武器的男性，长枪、火枪、旗帜、鼓。中央偏左两人最显眼：黑衣红绶带者正伸出左手、嘴微张，旁边一人着亮黄色衣装。人群中部偏左有一个发光的小女孩，腰间挂着一只白色禽鸟。背景是昏暗的拱门。前景一只手臂前伸，几乎要出画。——注意：到此为止没有用过一个"好"字。</p>
+  <p><strong>第二步 · 分析。</strong>逐层上工具。<em>光</em>（第五章）：典型的卡拉瓦乔式聚光——全画大部分压进深棕色阴影，光只分配给三个目标：黑衣队长的脸与衣领、黄衣副官全身、以及那个女孩；光在宣布层级。<em>色彩</em>（第三章）：暗金色底调上，队长的猩红绶带与副官的金黄形成暖色双强调，红与周围的暗绿橄榄色互为补色张力；女孩的高明度+低饱和让她像光源本身。<em>构图</em>（第二章）：队长伸出的手、副官的长枪、左侧倾斜的旗杆构成多条对角线——对角线 = 动势；人群的长矛形成竖线节奏，被两三支斜出的枪"切分"打破。<em>深度</em>（第五章）：队长前伸的手用前缩透视几乎戳出画面，配合投在副官衣服上的影子（数一下光源方向，这只手的影子完全自洽），把"正在走向你"变成生理感受。</p>
+  <p><strong>第三步 · 解释。</strong>补充一条关键语境：这是一幅<strong>商业定制</strong>——民兵连每位成员付费入画，行规是排排站、人人露脸，相当于一张高级团建合影。伦勃朗收了"合影"的钱，却交付了一出戏剧：连队接到命令、即将开拔的那个瞬间。一切形式决定都服务于"瞬间感"：对角线制造正在发生的运动，聚光制造舞台，前伸的手把观众拉进队列。那个发光女孩是全画最大的谜题与最妙的解：她腰间挂的死鸡爪子是这支连队（火枪手行会）的纹章符号——伦勃朗把"团徽"化成了一个超现实的发光精灵藏进队伍。<em>代价</em>也很清楚：付了同样钱的人，有的整张脸被前排的手挡住，只露出半只眼睛。</p>
+  <p><strong>第四步 · 评价。</strong>现在才可以判断，而且判断的是决定：用集体合影的预算做出了西方艺术史上最有生命力的群像，"瞬间感"的每一项技术实现（光、对角线、前缩）都精确服务于意图——成立。代价处理得诚实吗？三百多年来被挡住脸的那几位的后代大概仍有意见，但艺术史已经投票：<strong>平庸的圆满 vs 有代价的卓越</strong>，伦勃朗选了后者，并且赢了。这就是一次完整的鉴赏——你最后的"喜欢"或"不喜欢"依然自由，但它现在站在四层证据上，而不是 0.5 秒的直觉上。</p>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>四步法的全部秘密在于<strong>顺序</strong>：它不给你任何新工具，只是强制"观察先于判断"。这一条纪律就足以把普通人与受过训练的眼睛分开——大多数人不是看不见，是还没看就说完了。</p>
+  </div>
+
+  <h2><span class="sec-no">6.3</span>同一把刀切界面</h2>
+  <p>四步法对界面同样成立。下面是一个虚构天气 App 的首屏（本书绘制），我们走一遍短流程：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 720 560" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <!-- phone frame -->
+      <rect x="240" y="20" width="240" height="520" rx="28" fill="#211D19"/>
+      <rect x="248" y="28" width="224" height="504" rx="22" fill="#2B4A66"/>
+      <!-- sky gradient -->
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#1F3A52"/><stop offset="1" stop-color="#3E6B8C"/>
+        </linearGradient>
+      </defs>
+      <rect x="248" y="28" width="224" height="504" rx="22" fill="url(#sky)"/>
+      <!-- location -->
+      <text x="360" y="92" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="16" fill="#E9F0F4">杭州市</text>
+      <!-- big temp -->
+      <text x="360" y="190" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-weight="200" font-size="84" fill="#FFFFFF">23°</text>
+      <text x="360" y="222" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="15" fill="#B8CCD9">多云转晴 · 最高 26° 最低 18°</text>
+      <!-- hourly strip -->
+      <g font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#D7E3EA">
+        <rect x="264" y="252" width="192" height="74" rx="10" fill="#FFFFFF14"/>
+        <text x="288" y="274" text-anchor="middle">现在</text><text x="288" y="312" text-anchor="middle" font-size="13">23°</text>
+        <text x="336" y="274" text-anchor="middle">15时</text><text x="336" y="312" text-anchor="middle" font-size="13">25°</text>
+        <text x="384" y="274" text-anchor="middle">16时</text><text x="384" y="312" text-anchor="middle" font-size="13">26°</text>
+        <text x="432" y="274" text-anchor="middle">17时</text><text x="432" y="312" text-anchor="middle" font-size="13">24°</text>
+        <circle cx="288" cy="290" r="7" fill="#E8C53C"/><circle cx="336" cy="290" r="7" fill="#E8C53C"/>
+        <circle cx="384" cy="290" r="7" fill="#E8C53C"/><circle cx="432" cy="290" r="7" fill="#D7E3EA" opacity=".6"/>
+      </g>
+      <!-- daily list -->
+      <g font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#E9F0F4">
+        <rect x="264" y="340" width="192" height="150" rx="10" fill="#FFFFFF14"/>
+        <text x="280" y="368">周四</text><text x="440" y="368" text-anchor="end">26° / 18°</text>
+        <text x="280" y="398">周五</text><text x="440" y="398" text-anchor="end">24° / 17°</text>
+        <text x="280" y="428">周六</text><text x="440" y="428" text-anchor="end">22° / 16°</text>
+        <text x="280" y="458">周日</text><text x="440" y="458" text-anchor="end">25° / 18°</text>
+      </g>
+      <!-- annotations -->
+      <g font-family="'Noto Sans SC',sans-serif" font-size="13" fill="#5A524A">
+        <line x1="240" y1="170" x2="150" y2="170" stroke="#C2452D" stroke-width="1.5"/>
+        <text x="142" y="166" text-anchor="end">全屏唯一的超大字号</text>
+        <text x="142" y="184" text-anchor="end" fill="#978D81">字阶顶端，独占层级①</text>
+        <line x1="480" y1="289" x2="568" y2="289" stroke="#C2452D" stroke-width="1.5"/>
+        <text x="576" y="285">半透明白卡片=同一</text>
+        <text x="576" y="303" fill="#978D81">材质浮在天空上（5.2）</text>
+        <line x1="240" y1="415" x2="150" y2="415" stroke="#C2452D" stroke-width="1.5"/>
+        <text x="142" y="411" text-anchor="end">30px 一行的稳定节奏</text>
+        <text x="142" y="429" text-anchor="end" fill="#978D81">数字右对齐成列（2.4）</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 6-1 · 虚构天气 App 首屏 · 本书绘制</span>
+      <span class="art-title">被四步法解剖的界面</span>
+      <span class="how-to-look"><strong>描述</strong>：深蓝渐变底、一个城市名、一个巨大温度数字、一条小时横条、一个四日列表。<strong>分析</strong>：字阶只有四级且差距悬殊（84/16/13/11）——层级一眼可读；全部内容左右居中对齐在同一轴上；色彩是单色相（蓝）+ 唯一的暖色点缀（太阳图标），正是 3.4 的配方；两张半透明卡片同一材质、同一圆角，光学模型一致。<strong>解释</strong>：用户掏出手机只想要一个数字——"现在多少度、要不要带伞"，所以温度独占字阶顶端，其余信息全部退后；半透明材质让数据"浮"在天空场景上，天空本身就是天气的氛围渲染。<strong>评价</strong>：层级决定完全服务场景，成立；代价是信息密度低，重度用户（关心气压、湿度、风速）需要更多滚动——这个 trade-off 对大众产品是正确的。</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">6.4</span>对比鉴赏法：把两件并排</h2>
+  <p>四步法是看单件作品的流程。但训练眼睛最快的方法，是<strong>把两件并排看</strong>——因为孤立地看，你不知道什么是"作者的选择"；只有当两件作品在某个维度上不同、其余都相似时，那个维度才会自己跳出来。这和你调试代码用 <code>git diff</code> 而不是通读两遍源文件，是同一个道理：<strong>差异比单体更容易被看见。</strong></p>
+  <p>艺术史上最经典的一次"diff"，是把契马布埃和他的学生乔托画的同一主题——《宝座上的圣母》——并排。两幅画题材相同、构图同型（圣母抱子端坐宝座、两侧天使环绕），却相隔仅约一代人。正因为别的都"控制"住了，那个变化的变量会以惊人的清晰度浮现：</p>
+
+  <figure class="art">
+    <div style="display:flex; gap:var(--s3); flex-wrap:wrap; justify-content:center; align-items:flex-start;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/ca/Cimabue%2C_Maest%C3%A0_di_Santa_Trinita%2C_Uffizi.jpg/960px-Cimabue%2C_Maest%C3%A0_di_Santa_Trinita%2C_Uffizi.jpg" alt="契马布埃《圣三一圣母》" style="flex:1 1 260px; max-width:320px;">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Madonna_di_Ognissanti_by_Giotto.jpg/960px-Madonna_di_Ognissanti_by_Giotto.jpg" alt="乔托《诸圣圣母》" style="flex:1 1 260px; max-width:320px;">
+    </div>
+    <figcaption>
+      <span class="art-meta">左：Cimabue《圣三一圣母》约 1283–1291　|　右：Giotto《诸圣圣母》约 1300–1310　·　同藏乌菲齐美术馆 · 公有领域</span>
+      <span class="art-title">同一主题，相隔一代：自然主义诞生的那一刻</span>
+      <span class="how-to-look">先确认"控制变量"：两幅都是金底、都是圣母居中抱子、都被天使列队环绕——题材与构图几乎一样。然后只盯<strong>变化的那个维度：空间与体积</strong>。① <strong>身体</strong>：契马布埃的圣母是一片优雅但扁平的图案，衣褶是描上去的金线；乔托的圣母衣褶随一个<em>真实有重量的身体</em>起伏，你能感到膝盖顶起袍子。② <strong>宝座</strong>：契马布埃的宝座向上铺开、违反透视（它是象征，不是家具）；乔托的宝座是一个能站进去的、有前后纵深的建筑盒子（第五章的遮挡与近大远小）。③ <strong>天使</strong>：契马布埃的天使像贴纸一样上下码放；乔托的天使<em>互相遮挡</em>，于是有了前后排。结论一眼可得：<strong>在这两幅画之间，身体和空间回到了绘画里</strong>——文艺复兴的序幕。单看任何一幅你都未必注意得到；并排，差异自己开口说话。</span>
+    </figcaption>
+  </figure>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>对比鉴赏就是设计领域的 <code>diff</code>，而它正是本书从头到尾的主力教具——第一到五章每个 <code>.compare</code> 的"违反 vs 遵守"、蒙德里安"原作 vs 挪歪"、拉图尔"暖 vs 哈默修伊冷"，都是在用同一招：<strong>固定其余、只变一个，让那个变量现形。</strong>把它带进工作：做设计评审时，不要单独看一版方案问"好不好"，而要把 A/B 两版并排问"差在哪、那个差异值不值"；review 别人的 UI 时，找一个同类的优秀产品并排，你会立刻看到自己说不出的那点欠缺。<strong>孤立地看，你只有意见；并排地看，你才有判断。</strong></p>
+  </div>
+
+  <h2><span class="sec-no">6.5</span>品味的刻意练习</h2>
+  <p>方法论已齐。最后是练习计划——回到第一章 Ira Glass 那段话：品味与产出的差距，只能用<strong>持续的产量</strong>填平。对鉴赏而言，"产量"就是 review 的次数：</p>
+  <ul>
+    <li><strong>每周两次四步法</strong>：一次艺术品（任何美术馆网站、Wikimedia 的每日精选），一次界面（你手机里的任意 App 首屏）。每次 15 分钟，写下来，不写等于没做。</li>
+    <li><strong>建一个参考库（swipe file）</strong>：一个截图文件夹。遇到让你停下来的设计就存进去，并写一句"它哪里让我停下"——三个月后这个文件夹就是你的私人设计教材。</li>
+    <li><strong>review 时禁用的词</strong>：简洁、舒服、高级、干净、现代。每次想用，强制替换成一个本书工具箱里的术语。词汇的精度就是观看的精度。</li>
+  </ul>
+  <p>第一部分到此完整。你现在拥有的是一套<strong>看的系统</strong>：四层工具 + 一个流程 + 一份练习计划。从下一章起，我们换边——从 reviewer 变成 author，把这套眼光用到你自己的 Web 与移动界面上。你会发现一件愉快的事：<em>设计的难度有一半是错觉，它来自"不知道往哪看"；而你已经知道了。</em></p>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 6 · 第一部分结业</span>
+    <p>用完整的四步法，书面 review 两件作品：① 任选一幅本书<strong>没有</strong>讲过的画（建议从阿姆斯特丹国家博物馆或大都会博物馆的公开数字馆藏里随机抽）；② 你自己正在开发（或最近发布）的产品的首屏。各写 200 字以上，四步标清楚。把文件存好并标注日期——这是你的鉴赏力基线，三个月后重做一次，对比差异。<strong>③ 对比加练：</strong>再找一个和你产品同类的优秀 App，把它和你的首屏并排截图，用 6.4 的对比法只问一个问题——"在哪个维度上它和我不同，那个差异值得吗？"这一题往往比前两题更刺痛，也更有用。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="chapter5.html"><span class="dir">← 上一章</span>第五章 · 光影、材质与空间</a>
+    <a class="next" href="chapter7.html"><span class="dir">下一章 →</span>第七章 · 从画布到屏幕：UI 设计七原则</a>
+  </nav>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第八章 · 设计系统：把美工程化 — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter7.html">← 第七章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[8] · part 2 / 程序员的界面美学</p>
+    <h1>设计系统：把美工程化</h1>
+    <div class="epigraph">
+      不是我们建造系统，而是系统替未来的我们做决定。
+      <cite>本书对康威定律的善意改写</cite>
+    </div>
+  </header>
+
+  <p>第七章给了你七条原则，但原则有一个工程上的致命弱点：<strong>它依赖人的自觉执行，而一切依赖自觉的规则都会在 deadline 面前衰减。</strong>程序员对这类问题有标准解法：把规则变成代码，让违反规则的成本高于遵守规则——类型检查、lint、CI。设计的同款答案就是<span class="term">设计系统（design system）</span>。这一章不再把它当比喻讲（第〇章已经做过），而是当工程讲：架构、实现、演化策略。</p>
+
+  <h2><span class="sec-no">8.1</span>风格是怎么腐烂的</h2>
+  <p>没有系统的界面会经历一种特别的技术债。它的积累路径每个人都眼熟：上线第一版时界面挺干净 → 三个月后加新功能，没人记得当初的灰色是哪个值，目测选了个差不多的 → 外包做的活动页又带来一批 → 换了个前端，他喜欢另一种圆角……十八个月后做一次审计，结果通常令人发笑：<strong>几十种灰色、十几个字号、五种蓝色的"主色"。</strong>大公司公开的设计系统案例研究里，审计出上百个颜色值的故事屡见不鲜。</p>
+  <p>关键是要看清这不是懒惰问题，是结构问题：<em>每一次单独的目测选色都是合理的，腐烂发生在没有任何机制让这些决定相互可见。</em>和代码腐烂一模一样——没有人故意写出大泥球。</p>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>设计系统的本质只有一句话：<strong>把视觉决定从"每次现做"变成"一次决定、处处引用"。</strong>颜色、字号、间距、圆角、阴影，全部变成具名常量；界面代码里不允许出现裸的魔法值。美感的一致性从此不靠记忆和自觉，靠引用。</p>
+  </div>
+
+  <h2><span class="sec-no">8.2</span>Token 的三层架构</h2>
+  <p>设计系统的最小单元叫<span class="term">设计令牌（design token）</span>——一个具名的视觉常量。成熟的系统把 token 组织成三层，每层回答不同的问题：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 400" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .tk-h { font: 700 16px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .tk-c { font: 600 13px 'JetBrains Mono', monospace; fill: #2D5A6B; }
+        .tk-d { font: 12px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+        .tk-q { font: 700 12px 'Noto Sans SC', sans-serif; fill: #C2452D; }
+      </style>
+      <!-- Layer 1 -->
+      <rect x="40" y="50" width="270" height="300" rx="10" fill="#FAF7F0" stroke="#E3DBCA" stroke-width="2"/>
+      <text x="175" y="88" text-anchor="middle" class="tk-h">① 原始层 Primitive</text>
+      <text x="175" y="112" text-anchor="middle" class="tk-q">"存在哪些值？"</text>
+      <text x="60" y="150" class="tk-c">--red-600: #C2452D;</text>
+      <text x="60" y="176" class="tk-c">--gray-900: #211D19;</text>
+      <text x="60" y="202" class="tk-c">--space-4: 32px;</text>
+      <text x="60" y="228" class="tk-c">--text-lg: 28px;</text>
+      <text x="60" y="270" class="tk-d">完整的调色板与标尺。</text>
+      <text x="60" y="292" class="tk-d">无任何含义，只有取值。</text>
+      <text x="60" y="314" class="tk-d">≈ 常量池</text>
+      <!-- arrow -->
+      <path d="M 318 200 L 348 200" stroke="#978D81" stroke-width="3" marker-end="url(#arr)"/>
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#978D81"/></marker></defs>
+      <!-- Layer 2 -->
+      <rect x="352" y="50" width="270" height="300" rx="10" fill="#FAF7F0" stroke="#E3DBCA" stroke-width="2"/>
+      <text x="487" y="88" text-anchor="middle" class="tk-h">② 语义层 Semantic</text>
+      <text x="487" y="112" text-anchor="middle" class="tk-q">"这个值是干什么的？"</text>
+      <text x="372" y="150" class="tk-c">--color-accent:</text>
+      <text x="390" y="170" class="tk-c">var(--red-600);</text>
+      <text x="372" y="200" class="tk-c">--text-primary:</text>
+      <text x="390" y="220" class="tk-c">var(--gray-900);</text>
+      <text x="372" y="270" class="tk-d">角色与意图的命名。</text>
+      <text x="372" y="292" class="tk-d">换肤=只改这一层的映射。</text>
+      <text x="372" y="314" class="tk-d">≈ 接口</text>
+      <!-- arrow -->
+      <path d="M 630 200 L 660 200" stroke="#978D81" stroke-width="3" marker-end="url(#arr)"/>
+      <!-- Layer 3 -->
+      <rect x="664" y="50" width="270" height="300" rx="10" fill="#FAF7F0" stroke="#E3DBCA" stroke-width="2"/>
+      <text x="799" y="88" text-anchor="middle" class="tk-h">③ 组件层 Component</text>
+      <text x="799" y="112" text-anchor="middle" class="tk-q">"这个组件用什么？"</text>
+      <text x="684" y="150" class="tk-c">--btn-primary-bg:</text>
+      <text x="702" y="170" class="tk-c">var(--color-accent);</text>
+      <text x="684" y="200" class="tk-c">--card-radius:</text>
+      <text x="702" y="220" class="tk-c">var(--radius-md);</text>
+      <text x="684" y="270" class="tk-d">绑定到具体组件。</text>
+      <text x="684" y="292" class="tk-d">只在需要例外时存在。</text>
+      <text x="684" y="314" class="tk-d">≈ 实现</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 8-1 · Design token 三层架构 · 本书绘制</span>
+      <span class="art-title">每层只回答一个问题</span>
+      <span class="how-to-look">数据流永远从左向右单向引用：组件引用语义，语义引用原始，绝不反向、绝不跳层取值写死。这个架构买到的东西和软件分层一样：换主题（暗色模式！）只需替换第②层映射，第③层一行不动。</span>
+    </figcaption>
+  </figure>
+
+  <p>三层架构里最值钱的纪律是<strong>命名即语义</strong>。对比两种写法：</p>
+
+  <pre><code><span class="c">/* ✗ 写法一：界面代码直接引用原始值 */</span>
+.price-alert { color: <span class="s">var(--red-600)</span>; }
+<span class="c">/* 它没有回答"为什么是红的"。降价提醒是危险？是强调？
+   暗色模式该把它变成什么？没人知道。 */</span>
+
+<span class="c">/* ✓ 写法二：经过语义层 */</span>
+.price-alert { color: <span class="s">var(--color-emphasis)</span>; }
+<span class="c">/* 意图进了代码。哪天品牌色从红换成橙，
+   全站语义不变，只改一行映射。 */</span></code></pre>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>你完全可以用依赖管理的直觉来审查样式：<code>color: #C2452D</code> 是硬编码常量；<code>var(--red-600)</code> 是引用了具体实现（好一点，但相当于 <code>new MySQLConnection()</code>）；<code>var(--color-accent)</code> 才是依赖注入——面向语义编程，不面向取值编程。第〇章说"一个页面用了第六种颜色等同于类型错误"，现在你有了让编译器真的报错的办法：设计 lint（如 stylelint 的 declaration-property-value-allowed-list）可以禁止任何裸色值进入代码库。</p>
+  </div>
+
+  <h2><span class="sec-no">8.3</span>组件：把"允许的组合"封装起来</h2>
+  <p>Token 约束了取值，但还约束不了组合——没人拦着你用合法的 token 拼出一个直角红底绿字的按钮。第二级封装是<strong>组件</strong>：把七原则的正确组合固化成可复用单元，并且用<span class="term">变体（variants）</span>枚举合法状态：</p>
+
+  <pre><code><span class="c">// 按钮的变体是枚举，不是自由参数</span>
+<span class="k">type</span> ButtonVariant = <span class="s">"primary"</span> | <span class="s">"secondary"</span> | <span class="s">"danger"</span> | <span class="s">"ghost"</span>;
+
+<span class="c">// ✗ 反模式：开放任意样式注入，等于没有系统</span>
+&lt;Button style={{ background: <span class="s">"#7B4E9B"</span>, borderRadius: 17 }}&gt;
+
+<span class="c">// ✓ 只暴露语义选项，样式细节封装在组件内</span>
+&lt;Button variant=<span class="s">"danger"</span> size=<span class="s">"md"</span>&gt;删除&lt;/Button&gt;</code></pre>
+
+  <p>判断组件 API 好坏的标准和函数签名一样：<strong>参数表达意图（danger），不表达实现（红色）；选项是有限枚举，不是连续自由度。</strong>每开放一个自由样式入口，就等于在类型系统上凿一个 <code>any</code>。</p>
+
+  <h2><span class="sec-no">8.4</span>案例剖析：你正在读的这个系统</h2>
+  <p>把三层模型套回本书自己的 <code>style.css</code>（第〇章的承诺在此兑现）：原始层是五个色值与 1.25 字阶、8px 标尺；语义层是"纸/墨/朱砂/黛青/金"的角色绑定——注意这些名字全是语义（朱砂=强调，不是"红色"）；组件层是 <code>figure.art</code>、<code>.callout.dev</code>、<code>.principle</code> 这些封装好的版式单元。写作十几章以来，正文里没有出现过一个裸色值或随手字号——<em>不是因为作者自觉，而是因为组件库里根本没有提供犯错的入口。</em>这就是系统的全部意义：把对的做法变成最省事的做法。</p>
+
+  <h2><span class="sec-no">8.5</span>业界地图：四个值得精读的系统</h2>
+  <table>
+    <tr><th>系统</th><th>是什么</th><th>从它学什么</th></tr>
+    <tr><td>Material Design（Google）</td><td>最完备的开源设计系统文档</td><td>规范怎么写：每个组件都有解剖图、行为定义、反例。第十一章精读。</td></tr>
+    <tr><td>Human Interface Guidelines（Apple）</td><td>平台设计哲学 + 约定</td><td>约定的价值：尊重平台习惯本身就是 UX。第十章精读。</td></tr>
+    <tr><td>Tailwind CSS</td><td>原子化的 token 直接长在 class 名里</td><td>token 思维的极致：<code>text-lg</code>、<code>gap-4</code> 就是公开的标尺，魔法值无处藏身。</td></tr>
+    <tr><td>shadcn/ui</td><td>复制进项目、可完全修改的组件集</td><td>组件层的所有权：系统不是依赖，是你代码库的一部分，可以演化。</td></tr>
+  </table>
+
+  <h2><span class="sec-no">8.6</span>演化策略：不要第一天就建大教堂</h2>
+  <p>最后是落地顺序。设计系统最常见的死法是"启动一个设计系统项目"：先憋三个月做出五十个组件，业务方一个没用。正确路径是收割式的，像重构而不像重写：</p>
+
+  <div class="principle">
+    <span class="no">01</span>
+    <div><h4>审计现状</h4><p>用脚本扫出代码库里所有颜色、字号、间距的实际取值（练习 8 就做这个）。腐烂程度可视化之后，收敛的优先级自然浮现。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">02</span>
+    <div><h4>收敛成原始 token</h4><p>几十种灰合并成 8 级灰阶，字号收进一个字阶。这一步纯机械，一两天能做完，收益立竿见影。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">03</span>
+    <div><h4>加语义层，接管新代码</h4><p>定义十来个语义 token，规定新代码只许引用语义层；旧代码遇到就改，不专项清理。配上 lint 防止回潮。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">04</span>
+    <div><h4>组件随用随提</h4><p>同一个 UI 模式第三次出现时，才把它提取为组件（三次法则，和抽函数同一条规则）。组件库是沉淀出来的，不是规划出来的。</p></div>
+  </div>
+
+  <h2><span class="sec-no">8.7</span>状态矩阵：一个组件是它的所有状态</h2>
+  <p>新手和成熟设计系统之间，有一道几乎一眼可辨的分水岭：<strong>新手画的是组件"长什么样"，成熟系统定义的是组件"在每一种状态下长什么样"。</strong>一个按钮不是一张图，它是一个状态集合——默认、悬停、聚焦、按下、禁用、加载……每一个都要被显式设计，而不是浏览器默认值随便给。一个输入框还要加上：空、已填、聚焦、错误、禁用。把它们排成矩阵，你立刻看出设计的真实工作量：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 340" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .sm-h { font: 600 12px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+        .sm-row { font: 700 13px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .sm-b { font: 600 12px 'Noto Sans SC', sans-serif; }
+        .sm-n { font: 10px 'Noto Sans SC', sans-serif; fill: #978D81; }
+      </style>
+      <!-- column headers -->
+      <g class="sm-h" text-anchor="middle">
+        <text x="105" y="34">默认</text><text x="255" y="34">悬停</text><text x="405" y="34">聚焦</text>
+        <text x="555" y="34">按下</text><text x="705" y="34">禁用</text><text x="855" y="34">加载</text>
+      </g>
+      <!-- BUTTON row -->
+      <text x="20" y="64" class="sm-row">按钮 Button</text>
+      <!-- default -->
+      <rect x="50" y="78" width="110" height="40" rx="6" fill="#C2452D"/><text x="105" y="103" text-anchor="middle" class="sm-b" fill="#FAF7F0">保存</text>
+      <!-- hover -->
+      <rect x="200" y="78" width="110" height="40" rx="6" fill="#A5371F"/><text x="255" y="103" text-anchor="middle" class="sm-b" fill="#FAF7F0">保存</text><text x="255" y="134" text-anchor="middle" class="sm-n">明度 −10%</text>
+      <!-- focus -->
+      <rect x="346" y="74" width="118" height="48" rx="9" fill="none" stroke="#C2452D" stroke-opacity=".4" stroke-width="3"/>
+      <rect x="350" y="78" width="110" height="40" rx="6" fill="#C2452D"/><text x="405" y="103" text-anchor="middle" class="sm-b" fill="#FAF7F0">保存</text><text x="405" y="134" text-anchor="middle" class="sm-n">键盘焦点环</text>
+      <!-- active/pressed -->
+      <rect x="500" y="80" width="110" height="38" rx="6" fill="#82281580"/><rect x="500" y="80" width="110" height="38" rx="6" fill="#822815"/><text x="555" y="104" text-anchor="middle" class="sm-b" fill="#FAF7F0">保存</text><text x="555" y="134" text-anchor="middle" class="sm-n">下沉 · 更暗</text>
+      <!-- disabled -->
+      <rect x="650" y="78" width="110" height="40" rx="6" fill="#E2DACB"/><text x="705" y="103" text-anchor="middle" class="sm-b" fill="#B0A595">保存</text><text x="705" y="134" text-anchor="middle" class="sm-n">不可点 · 去饱和</text>
+      <!-- loading -->
+      <rect x="800" y="78" width="110" height="40" rx="6" fill="#C2452D"/>
+      <path d="M 840 98 a 9 9 0 1 1 -6 15.6" fill="none" stroke="#FAF7F0" stroke-width="3" stroke-linecap="round"/>
+      <text x="868" y="103" text-anchor="middle" class="sm-b" fill="#FAF7F0">保存</text><text x="855" y="134" text-anchor="middle" class="sm-n">进行中 · 锁定</text>
+      <!-- divider -->
+      <line x1="50" y1="170" x2="910" y2="170" stroke="#E3DBCA"/>
+      <!-- INPUT row -->
+      <text x="20" y="206" class="sm-row">输入框 Input</text>
+      <g class="sm-h" text-anchor="middle">
+        <text x="105" y="200">默认/空</text><text x="305" y="200">聚焦</text><text x="505" y="200">已填</text><text x="705" y="200">错误</text><text x="855" y="200">禁用</text>
+      </g>
+      <!-- empty -->
+      <rect x="50" y="214" width="130" height="34" rx="5" fill="#FFF" stroke="#D8CFBC"/><text x="62" y="236" class="sm-b" fill="#B0A595" font-weight="400">邮箱</text>
+      <!-- focus -->
+      <rect x="246" y="210" width="138" height="42" rx="8" fill="none" stroke="#C2452D" stroke-opacity=".35" stroke-width="3"/>
+      <rect x="250" y="214" width="130" height="34" rx="5" fill="#FFF" stroke="#C2452D"/><text x="262" y="236" class="sm-b" fill="#211D19" font-weight="400">a</text><line x1="270" y1="222" x2="270" y2="240" stroke="#211D19"/>
+      <!-- filled -->
+      <rect x="450" y="214" width="130" height="34" rx="5" fill="#FFF" stroke="#D8CFBC"/><text x="462" y="236" class="sm-b" fill="#211D19" font-weight="400">a@b.com</text>
+      <!-- error -->
+      <rect x="650" y="214" width="130" height="34" rx="5" fill="#FFF" stroke="#C2452D" stroke-width="2"/><text x="662" y="236" class="sm-b" fill="#211D19" font-weight="400">a@b</text><text x="650" y="266" class="sm-n" fill="#C2452D">邮箱格式不完整</text>
+      <!-- disabled -->
+      <rect x="800" y="214" width="130" height="34" rx="5" fill="#EFEAE0" stroke="#E3DBCA"/><text x="812" y="236" class="sm-b" fill="#B0A595" font-weight="400">不可编辑</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 8-2 · 两个组件的状态矩阵 · 本书绘制</span>
+      <span class="art-title">"一个按钮"其实是六个按钮</span>
+      <span class="how-to-look">读这张矩阵时注意：每一列的差异都<strong>携带特定信息</strong>（第七章的核心原则）——悬停降明度说"我感知到你了"、聚焦环说"键盘现在在我这里"（无障碍刚需）、按下更暗且下沉说"已经收到这一下"、禁用去饱和说"现在别点我"、加载锁定说"在忙，别重复提交"（回链第十二章反馈）。新手只画了最左边那一列（默认态）就以为组件做完了；真正的工作量在右边五列，而那五列恰恰是用户实际操作时看到最多的。<strong>空、错误、加载这些"非理想态"，才是区分玩具和产品的地方。</strong></span>
+    </figcaption>
+  </figure>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>状态矩阵就是组件的类型签名。一个 <code>&lt;Button&gt;</code> 的所有合法状态，本质是它 props 的笛卡尔积：<code>variant × size × {disabled, loading} × {hover, focus, active}</code>。设计一个组件，等于为这个状态空间里的<strong>每一个可达状态</strong>都定义一个连贯的样子——这和给一个函数的所有输入分支都写好返回值是同一件事，漏掉的状态就是 UI 里的未处理异常。所以成熟组件库（如 shadcn/Radix）把状态做成显式的 <code>data-state</code> 属性或 CSS 伪类（<code>:hover/:focus-visible/:disabled/[aria-busy]</code>），让每个状态都有名字、可被单独设计与测试。<strong>下次提"组件已完成"前，先问：它的状态矩阵填满了吗？</strong></p>
+  </div>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 8</span>
+    <p>两道题。<strong>① 风格审计：</strong>用你最顺手的方式扫描代码库——例如 <code>grep -roE "#[0-9a-fA-F]{3,8}" src/ | sort | uniq -c | sort -rn</code>，再用同样思路扫 <code>font-size</code> 和 <code>margin/padding</code> 的取值。把三个数字写下来：颜色数、字号数、间距数。然后按 8.6 的第 ① ② 步收敛它们。多数项目第一次审计会超过 50 种颜色——别沮丧，把"审计前/审计后"的数字记进 swipe file，这是你第一个可量化的设计改进。<strong>② 状态审计：</strong>挑你产品里一个核心组件（按钮、输入框、列表项），照图 8-2 把它的状态矩阵画出来，逐格检查——悬停、聚焦、禁用、加载、错误、空，哪几格是浏览器默认值在凑数、哪几格根本没设计？没填的格子，就是用户迟早会撞见的"未处理状态"。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="chapter7.html"><span class="dir">← 上一章</span>第七章 · UI 设计七原则</a>
+    <a class="next" href="chapter9.html"><span class="dir">下一章 →</span>第九章 · Web App 的 UI/UX</a>
+  </nav>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第十四章 · 用 Prompt 生成 UI — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter13.html">← 第十三章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[14] · part 3 / AI 辅助设计</p>
+    <h1>用 Prompt 生成 UI</h1>
+    <div class="epigraph">
+      把问题描述清楚，问题就解决了一半。
+      <cite>常被归于约翰·杜威（John Dewey）的工程师格言</cite>
+    </div>
+  </header>
+
+  <p>先纠正一个流行的认知错误：好的 prompt 不是咒语，不靠"魔法词"。<strong>prompt 是一份微缩的规格说明书（spec）</strong>——你每天给人写的需求文档、给函数写的接口注释，换了个收件人而已。写得好的标准也完全一样：意图明确、约束完整、验收可判。本章把第十三章的"放大器定律"展开成可执行的技艺。</p>
+
+  <h2><span class="sec-no">14.1</span>解剖：一个 UI prompt 的五个器官</h2>
+  <p>把任何高质量的 UI 生成请求拆开，都是这五个部分：</p>
+
+  <table>
+    <tr><th>器官</th><th>回答的问题</th><th>来自本书</th></tr>
+    <tr><td>① 意图</td><td>这是什么？给谁用？什么场景下出现？</td><td>第六章"解释"层——先有意图才有形式</td></tr>
+    <tr><td>② 结构</td><td>有哪些信息？层级顺序是什么？</td><td>7.1 层级 · 10.2 范式由数据结构决定</td></tr>
+    <tr><td>③ 系统</td><td>用什么 token？字体、色彩、间距标尺？</td><td>第八章——治"全局失忆"的唯一药</td></tr>
+    <tr><td>④ 参照</td><td>气质靠近什么？（风格锚点）</td><td>第三章色彩语义 · 第四章字体性格</td></tr>
+    <tr><td>⑤ 边界</td><td>不要什么？</td><td>7.7 克制——负向约束往往最值钱</td></tr>
+  </table>
+
+  <pre><code><span class="c">## 一个完整的五器官模板</span>
+<span class="k">[意图]</span> 为一个面向独立开发者的付费 newsletter 做订阅卡片，
+       出现在文章末尾，读者刚读完一篇深度长文。
+<span class="k">[结构]</span> 信息按重要性：价值主张一句话 &gt; 邮箱输入 + 订阅按钮
+       &gt; 隐私承诺小字。不要标题党，不要表情符号。
+<span class="k">[系统]</span> 使用以下 token：背景 #FAF7F0，正文 #211D19，
+       强调色 #C2452D 仅用于按钮；衬线标题 + 无衬线正文；
+       间距用 8px 的倍数；圆角统一 6px。
+<span class="k">[参照]</span> 气质像一本严肃杂志的征订页，不像 SaaS 落地页。
+<span class="k">[边界]</span> 禁止渐变、禁止阴影堆叠、禁止超过一个强调色块、
+       禁止"立即""马上""免费"类催促词。</code></pre>
+
+  <h2><span class="sec-no">14.2</span>实例：同一张卡片的三轮演化</h2>
+  <p>看五个器官逐步加入时，产出怎么变。任务：上面那张订阅卡片。下面三个结果是对各轮典型产出的忠实模拟（SVG 重绘）：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .pv-t { font: 700 13px 'JetBrains Mono', monospace; fill: #C2452D; }
+        .pv-d { font: 12px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+      </style>
+      <!-- Round 1 -->
+      <g transform="translate(40,40)">
+        <text class="pv-t">ROUND 1 · 只有形容词</text>
+        <text y="20" class="pv-d">"做一个好看、现代的订阅卡片"</text>
+        <g transform="translate(0,40)">
+          <defs><linearGradient id="r1g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7B5CE0"/><stop offset="1" stop-color="#4A9FE8"/></linearGradient></defs>
+          <rect width="270" height="290" rx="18" fill="url(#r1g)"/>
+          <text x="135" y="60" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="22" fill="#FFF">🚀</text>
+          <text x="135" y="100" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="16" font-weight="700" fill="#FFF">订阅我们的 Newsletter!</text>
+          <text x="135" y="128" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#FFFFFFCC">获取最新资讯，不容错过</text>
+          <rect x="35" y="155" width="200" height="36" rx="18" fill="#FFFFFF33" stroke="#FFFFFF88"/>
+          <text x="50" y="178" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#FFFFFFAA">输入邮箱…</text>
+          <rect x="35" y="205" width="200" height="40" rx="20" fill="#FFF"/>
+          <text x="135" y="230" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#7B5CE0">立即免费订阅 →</text>
+          <text x="135" y="272" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="9" fill="#FFFFFF99">已有 10,000+ 人订阅</text>
+        </g>
+        <text y="360" class="pv-d">分布的平均脸：紫蓝渐变、胶囊按钮、</text>
+        <text y="380" class="pv-d">火箭 emoji、催促文案。哪里都见过，</text>
+        <text y="400" class="pv-d">所以谁也不是。</text>
+      </g>
+      <!-- Round 2 -->
+      <g transform="translate(350,40)">
+        <text class="pv-t">ROUND 2 · + 意图与结构</text>
+        <text y="20" class="pv-d">+ 给谁/场景/层级顺序/不要催促</text>
+        <g transform="translate(0,40)">
+          <rect width="270" height="290" rx="10" fill="#FFFFFF" stroke="#E2E2E2"/>
+          <text x="24" y="52" font-family="'Noto Sans SC',sans-serif" font-size="16" font-weight="700" fill="#1A1A2E">每周一篇，写给独立开发者</text>
+          <text x="24" y="78" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#666">深度长文，无广告，随时退订。</text>
+          <rect x="24" y="100" width="222" height="38" rx="6" fill="#FFF" stroke="#CCC"/>
+          <text x="36" y="124" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#999">you@example.com</text>
+          <rect x="24" y="150" width="222" height="42" rx="6" fill="#3B82F6"/>
+          <text x="135" y="176" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FFF">订阅</text>
+          <text x="24" y="220" font-family="'Noto Sans SC',sans-serif" font-size="9.5" fill="#999">我们不会分享你的邮箱。</text>
+          <line x1="24" y1="245" x2="246" y2="245" stroke="#EEE"/>
+          <text x="24" y="270" font-family="'Noto Sans SC',sans-serif" font-size="9.5" fill="#BBB">CARD · v2</text>
+        </g>
+        <text y="360" class="pv-d">结构对了：层级清晰、文案诚实、</text>
+        <text y="380" class="pv-d">单列单按钮。但颜色字体是工具的</text>
+        <text y="400" class="pv-d">默认审美——还不是"你家的"。</text>
+      </g>
+      <!-- Round 3 -->
+      <g transform="translate(660,40)">
+        <text class="pv-t">ROUND 3 · + 系统/参照/边界</text>
+        <text y="20" class="pv-d">+ token、杂志气质锚点、禁止清单</text>
+        <g transform="translate(0,40)">
+          <rect width="270" height="290" rx="6" fill="#FAF7F0" stroke="#E3DBCA"/>
+          <rect x="0" y="0" width="270" height="4" fill="#C2452D"/>
+          <text x="24" y="58" font-family="'Noto Serif SC',serif" font-size="17" font-weight="900" fill="#211D19">每周一篇，写给独立开发者</text>
+          <text x="24" y="86" font-family="'Noto Sans SC',sans-serif" font-size="11" fill="#5A524A">深度长文 · 无广告 · 随时退订</text>
+          <rect x="24" y="110" width="222" height="38" rx="6" fill="#FFF" stroke="#D8CFBC"/>
+          <text x="36" y="134" font-family="'JetBrains Mono',monospace" font-size="10" fill="#978D81">you@example.com</text>
+          <rect x="24" y="160" width="222" height="42" rx="6" fill="#C2452D"/>
+          <text x="135" y="186" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="13" font-weight="700" fill="#FAF7F0">订阅</text>
+          <text x="24" y="230" font-family="'Noto Sans SC',sans-serif" font-size="9.5" fill="#978D81">邮箱只用于发信，永不外泄。</text>
+          <text x="24" y="268" font-family="'JetBrains Mono',monospace" font-size="9" fill="#978D81">// issue #1 每周四发出</text>
+        </g>
+        <text y="360" class="pv-d">token 进场：纸底、墨字、衬线标题、</text>
+        <text y="380" class="pv-d">唯一朱砂块。它看起来像你产品的</text>
+        <text y="400" class="pv-d">一部分——因为约束就来自那里。</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 14-1 · 同一需求的三轮 prompt 演化 · 本书绘制（对各轮典型产出的模拟）</span>
+      <span class="art-title">产出质量曲线 = 约束信息量曲线</span>
+      <span class="how-to-look">从 R1 到 R2，变化来自<strong>意图与结构</strong>（器官①②）：层级和诚实文案就位。从 R2 到 R3，变化来自<strong>系统、参照与边界</strong>（器官③④⑤）：R3 直接套用了本书的 token——所以它看起来像本书的组件。注意三轮里没有出现任何"魔法词"，每一轮只是补上了一段被偷懒省略的规格。</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">14.3</span>六个工作模式</h2>
+
+  <div class="principle">
+    <span class="no">01</span>
+    <div><h4>描述式：从零生成</h4><p>14.1 的五器官模板。适合新组件、新页面。纪律：意图永远写在第一行——它是其余约束的判断依据。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">02</span>
+    <div><h4>参照式：风格锚点</h4><p>"密度像 Linear，温度像 Notion"。锚点把上千个微决定一次性传输。代价是同质化——锚点应该用来定方向，不该用来抄长相（13.2：分布中心没有品牌）。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">03</span>
+    <div><h4>约束式：token 注入</h4><p>把第八章的 token 文件直接贴进对话（或放进项目的 AI 配置文件，如 CLAUDE.md / system prompt），从此每次生成自动讲你的方言。治"全局失忆"的根治术。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">04</span>
+    <div><h4>迭代式：一次只改一个变量</h4><p>"不够好→重新生成"是赌博；"间距从 16 改成 24，其余不动"是实验。每轮迭代说出<em>哪一个</em>维度要变，否则你无法知道是什么起了作用——对，这就是控制变量法。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">05</span>
+    <div><h4>系统式：先生成系统，再生成界面</h4><p>没有 token 时反过来用 AI："为这个产品生成一套 design token（色彩五角色、1.25 字阶、8px 标尺）"，人工审定后再让它依此生成界面。先立法后施工。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">06</span>
+    <div><h4>反向式：让 AI 做 reviewer</h4><p>贴上截图："用 Feldman 四步法 review 这个界面：先客观描述，再分析层级/对齐/色彩/间距，再推断意图，最后给出三个最高优先级的修改建议。"AI 的描述与分析极其勤奋（13.2 它擅长的位置），常能看到你已经麻木的问题。</p></div>
+  </div>
+
+  <h2><span class="sec-no">14.4</span>失败模式速查表</h2>
+
+  <table>
+    <tr><th>症状</th><th>诊断</th><th>处方</th></tr>
+    <tr><td>产出是"平均脸"，像所有人的落地页</td><td>形容词污染：prompt 全是"简洁现代高级"</td><td>形容词换术语（第六章禁用词表反向使用），补器官③④</td></tr>
+    <tr><td>每个页面各自好看，放一起像三个产品</td><td>全局失忆：逐页独立采样</td><td>模式 03/05——token 进 system prompt，不进单条消息</td></tr>
+    <tr><td>第五轮迭代比第一轮还差</td><td>赌博式重生成 + 要求互相打架</td><td>模式 04：回到最好的一版，一次只动一个变量</td></tr>
+    <tr><td>一个 prompt 提了十个要求，每个都只做了一半</td><td>kitchen sink：约束过载且无优先级</td><td>砍到 5 条以内，意图置顶；剩下的留给迭代轮</td></tr>
+    <tr><td>AI 对你的每个想法都说"好主意"</td><td>过度顺从：你在用它求安慰，不是求判断</td><td>强制要价："给出这个方案的三个代价，以及你会怎么取舍"</td></tr>
+    <tr><td>生成的界面"技术上对"但毫无生气</td><td>只给了规则，没给意图与张力</td><td>回器官①：场景、情绪、用户那一刻在想什么——形式追随的那个"功能"</td></tr>
+  </table>
+
+  <h2><span class="sec-no">14.5</span>给 AI 看，而不只是说给 AI 听：多模态 prompt</h2>
+  <p>纯文字 prompt 有个天花板：<strong>用语言描述视觉，是有损压缩。</strong>"克制的留白、温暖的中性灰、紧凑但不拥挤的间距节奏"——写得再准，也不如直接甩一张图过去。今天的工具大多能看图，于是 prompt 从"说给 AI 听"升级成"给 AI 看"。但图是一种高带宽却很<strong>钝</strong>的输入：你给它一张参照图，它会把图里的一切都当成指令照单全收，包括你没想要的部分。所以多模态的关键不是"附张图"，而是<strong>给每张图指定一个角色，并说清要取它哪个维度、丢它哪个维度</strong>：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 340" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .mm-role { font: 700 12px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .mm-say { font: 10.5px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+        .mm-tag { font: 600 10px 'JetBrains Mono', monospace; fill: #C2452D; }
+      </style>
+      <text x="20" y="24" class="mm-role" style="font-size:14px">一次多模态 prompt = 文字意图（五器官）＋ 每张图一个角色</text>
+      <!-- card 1: style ref -->
+      <g transform="translate(20,40)">
+        <rect width="220" height="130" rx="8" fill="#FFF" stroke="#E3DBCA"/>
+        <rect x="20" y="18" width="180" height="44" rx="5" fill="#F2EFE8"/><rect x="34" y="32" width="80" height="8" rx="4" fill="#CFC8BB"/><rect x="34" y="46" width="120" height="6" rx="3" fill="#E0D9CC"/>
+        <rect x="150" y="78" width="50" height="18" rx="9" fill="#C2452D"/>
+        <rect x="20" y="104" width="60" height="8" rx="4" fill="#E0D9CC"/>
+        <text x="0" y="156" class="mm-tag">[风格参照]</text>
+        <text x="220" y="156" text-anchor="end" class="mm-role">竞品/Moodboard</text>
+      </g>
+      <text x="20" y="196" class="mm-say">角色：传气质。说"学它的留白比例和中性灰，</text>
+      <text x="20" y="212" class="mm-say">别学它的圆角和插画风"。</text>
+      <!-- card 2: wireframe -->
+      <g transform="translate(255,40)">
+        <rect width="220" height="130" rx="8" fill="#FFF" stroke="#E3DBCA"/>
+        <g stroke="#9A8F80" stroke-width="1.5" fill="none" stroke-dasharray="4 3">
+          <rect x="18" y="16" width="184" height="30"/><rect x="18" y="54" width="80" height="60"/>
+          <line x1="38" y1="30" x2="48" y2="40"/><line x1="48" y1="30" x2="38" y2="40"/>
+          <rect x="110" y="54" width="92" height="14"/><rect x="110" y="76" width="92" height="14"/><rect x="110" y="98" width="60" height="16"/>
+        </g>
+        <text x="0" y="156" class="mm-tag">[线框草图]</text>
+        <text x="220" y="156" text-anchor="end" class="mm-role">手绘 / 低保真</text>
+      </g>
+      <text x="255" y="196" class="mm-say">角色：锁结构与层级。说"严格按这个</text>
+      <text x="255" y="212" class="mm-say">布局，用我的 token 上色和排版"。</text>
+      <!-- card 3: current screenshot -->
+      <g transform="translate(490,40)">
+        <rect width="220" height="130" rx="8" fill="#FFF" stroke="#E3DBCA"/>
+        <rect x="18" y="16" width="184" height="24" rx="4" fill="#EFEAE0"/>
+        <rect x="18" y="50" width="184" height="20" rx="3" fill="#F2EFE8"/><rect x="18" y="76" width="184" height="20" rx="3" fill="#F2EFE8"/>
+        <rect x="120" y="104" width="82" height="18" rx="4" fill="#D8CFBC"/>
+        <circle cx="161" cy="113" r="22" fill="none" stroke="#C2452D" stroke-width="2.5"/>
+        <text x="0" y="156" class="mm-tag">[现状截图]</text>
+        <text x="220" y="156" text-anchor="end" class="mm-role">你当前的界面</text>
+      </g>
+      <text x="490" y="196" class="mm-say">角色：定点修改。说"整体保持不动，</text>
+      <text x="490" y="212" class="mm-say">只把圈出的按钮区改成主次两级"。</text>
+      <!-- card 4: real content -->
+      <g transform="translate(725,40)">
+        <rect width="220" height="130" rx="8" fill="#FFF" stroke="#E3DBCA"/>
+        <g font-family="'Noto Sans SC',sans-serif" font-size="9" fill="#5A524A">
+          <text x="16" y="30">超长企业全称股份有限公司（北京）</text>
+          <text x="16" y="44" fill="#978D81">第二行换行了 ↩</text>
+          <text x="16" y="66">短名</text>
+          <text x="16" y="88">¥1,280,004.50</text>
+          <text x="16" y="110">—— 空字段</text>
+        </g>
+        <text x="0" y="156" class="mm-tag">[真实内容]</text>
+        <text x="220" y="156" text-anchor="end" class="mm-role">真实数据截图</text>
+      </g>
+      <text x="725" y="196" class="mm-say">角色：暴露真实密度。说"用这些真实</text>
+      <text x="725" y="212" class="mm-say">条目排版，处理好最长项和空字段"。</text>
+      <!-- bottom principle -->
+      <rect x="20" y="240" width="920" height="78" rx="8" fill="#C2452D11" stroke="#C2452D" stroke-opacity=".3"/>
+      <text x="40" y="270" class="mm-role" fill="#C2452D">钝刀要点：参照图会被整张克隆，包括它的缺点。</text>
+      <text x="40" y="294" class="mm-say" style="font-size:12px">每给一张图，必须配一句"取哪个维度 / 弃哪个维度"——否则你会把竞品的圆角、它的低对比、它的装饰一起继承过来（正是 13.5 的翻车来源）。</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 14-3 · 四种图像输入及其角色 · 本书绘制</span>
+      <span class="art-title">每张图都该带一句"取什么、弃什么"</span>
+      <span class="how-to-look">四张图各司其职，对应你脑子里四种不同的需求：传<strong>气质</strong>用风格参照、锁<strong>结构</strong>用线框草图、做<strong>定点修改</strong>用现状截图、验<strong>真实密度</strong>用真实数据截图（直接治 13.5 的"完美假数据"翻车）。但底部红框那句是全节的命门：图是钝刀，AI 会把参照图<em>整张</em>当指令——你不说"只取留白、别取圆角"，它就连缺点一起复制。这正是 14.3 模式 02 那句"锚点定方向、别抄长相"的多模态版本。</span>
+    </figcaption>
+  </figure>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>多模态里最高杠杆的一招是<strong>截图迭代闭环</strong>：把当前界面截图发给 AI，配一句"现在长这样，问题是 X，改成 Y"——它能看到自己上一版的真实渲染结果，而不是凭文字想象，迭代收敛快得多（这把 14.3 的模式 04"一次一变量"装上了眼睛）。两个工程提醒：① <strong>喂真实内容，别让 AI 自己编占位</strong>——把你数据库里最长的名字、最大的金额、最空的账户截图给它，逼它当场处理换行、截断、空态，直接堵死 13.5 第⑤种翻车；② <strong>参照图要标注</strong>——能在图上圈一笔、或在文字里指明"看红圈处"，就别让 AI 猜你指的是哪儿。一句话：<strong>文字给意图，图给事实；意图说"我要什么"，图说"长这样、就这里、用真的"。</strong></p>
+  </div>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>把本章压缩成一条公式：<strong>prompt 质量 = 意图清晰度 × 约束完整度 × 迭代纪律。</strong>三个因子全部是第一、二部分能力的直接变现——意图来自鉴赏（你得知道自己要什么），约束来自系统（第八章），纪律来自方法论（第六章）。多模态只是给"约束"开了一条更高带宽的通道：能给 AI 看的，就别只说给它听。AI 没有改变设计能力的构成，只是把它从手上转移到了嘴上和眼里。</p>
+  </div>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 14</span>
+    <p>完成第十三章练习的进阶版：把你那个真实小需求按 14.1 模板写满五个器官，跑模式 01 生成；然后连续做四轮模式 04 迭代（每轮记录你改的那一个变量和效果）；最后用模式 06 让 AI review 自己的产出，看它的四步分析与你的判断差在哪里。整个过程存档——这份记录在下一章会直接用上：它就是你个人 AI 设计工作流的第一块样本。<strong>多模态加练：</strong>找一张你欣赏的界面截图当风格参照喂给 AI，但只准它取一个维度（比如"只学这张的间距节奏"），明确写下"别学它的 X、Y、Z"。看 AI 能不能做到"取一维、弃其余"——做不到的地方，往往就是你那句"取什么弃什么"还说得不够具体。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="chapter13.html"><span class="dir">← 上一章</span>第十三章 · AI 设计工具全景图</a>
+    <a class="next" href="chapter15.html"><span class="dir">下一章 →</span>第十五章 · AI 设计工作流：一个完整的系统</a>
+  </nav>
+
+</div>
+</body>
+</html>

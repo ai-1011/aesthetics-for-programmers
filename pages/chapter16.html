@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第十六章 · 终章 · 品味仍是护城河 — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter15.html">← 第十五章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[16] · part 3 / AI 辅助设计 · 终章</p>
+    <h1>品味仍是护城河</h1>
+    <div class="epigraph">
+      未来已来，只是分布不均。
+      <cite>威廉·吉布森（William Gibson）</cite>
+    </div>
+  </header>
+
+  <p>我们从两千年前的一个 issue 出发（第一章），现在该合上它了。这一路你装了一套看的系统：四层鉴赏工具、一个评审流程、屏幕上的七原则、两大平台的方言、以及把 AI 编入流水线的方法。终章不增加新工具，只做一件事：把它们摆成一个结构，告诉你在 AI 时代该把人生的学习预算押在哪一层。</p>
+
+  <h2><span class="sec-no">16.1</span>能力栈：越往下，越是护城河</h2>
+  <p>程序员 + AI 做设计，能力可以叠成一个栈。关键的洞察不在每一层是什么，而在<strong>每一层被 AI 复制的难度</strong>——它恰好和层的高度成反比：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 470" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .st-l { font: 700 16px 'Noto Sans SC', sans-serif; }
+        .st-d { font: 12.5px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+        .st-tag { font: 600 11px 'JetBrains Mono', monospace; }
+      </style>
+      <!-- top layer: tools -->
+      <g transform="translate(180,50)">
+        <rect width="600" height="76" rx="8" fill="#FAF7F0" stroke="#D8CFBC" stroke-width="2"/>
+        <text x="24" y="32" class="st-l" fill="#211D19">④ 工具与版本</text>
+        <text x="24" y="56" class="st-d">具体的 AI 产品、快捷键、本月最火的 prompt 技巧</text>
+        <text x="576" y="44" text-anchor="end" class="st-tag" fill="#C2452D">几周就过时 · AI 自己最会</text>
+      </g>
+      <!-- layer 3: platform -->
+      <g transform="translate(150,140)">
+        <rect width="660" height="80" rx="8" fill="#FAF7F0" stroke="#D8CFBC" stroke-width="2"/>
+        <text x="24" y="34" class="st-l" fill="#211D19">③ 平台方言与规范</text>
+        <text x="24" y="58" class="st-d">HIG、Material、栅格、token 语法、可访问性规则</text>
+        <text x="636" y="46" text-anchor="end" class="st-tag" fill="#B98A2F">有标准答案 · AI 流利</text>
+      </g>
+      <!-- layer 2: system -->
+      <g transform="translate(110,234)">
+        <rect width="740" height="86" rx="8" fill="#FAF7F0" stroke="#B98A2F" stroke-width="2"/>
+        <text x="24" y="36" class="st-l" fill="#211D19">② 系统纪律</text>
+        <text x="24" y="62" class="st-d">把决定变成 token、用约束防错、为流程设 gate、控制变量地迭代</text>
+        <text x="716" y="48" text-anchor="end" class="st-tag" fill="#7A5B12">AI 能执行，但要你来设计</text>
+      </g>
+      <!-- bottom layer: taste -->
+      <g transform="translate(70,334)">
+        <rect width="820" height="104" rx="8" fill="#C2452D"/>
+        <text x="24" y="40" class="st-l" fill="#FAF7F0">① 鉴赏力 · 你的眼睛</text>
+        <text x="24" y="66" class="st-d" fill="#F3D6CE">指认秩序、判断对错、为意图押上代价、知道何时停。</text>
+        <text x="24" y="88" class="st-d" fill="#F3D6CE">第一部分那四层工具 + 第六章那个流程——全书真正的地基。</text>
+        <text x="796" y="58" text-anchor="end" class="st-tag" fill="#FAF7F0">最难复制 · 唯一的护城河</text>
+      </g>
+      <!-- side arrow -->
+      <line x1="40" y1="60" x2="40" y2="430" stroke="#211D19" stroke-width="2" marker-end="url(#sa)"/>
+      <defs><marker id="sa" viewBox="0 0 10 10" refX="5" refY="9" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,0 L5,10 z" fill="#211D19"/></marker></defs>
+      <text x="22" y="250" transform="rotate(-90 22 250)" text-anchor="middle" class="st-tag" fill="#211D19">越往下 · 越难被 AI 替代 · 越值得投入</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 16-1 · 程序员 × AI 的设计能力栈 · 本书绘制</span>
+      <span class="art-title">把学习预算押在金字塔底</span>
+      <span class="how-to-look">上两层（工具、规范）是 AI 最擅长、也最愿意替你干的——它们有标准答案，所以正在迅速贬值；越往下越是"没有标准答案"的判断，正是第十三章说 AI 学不会的"押注"。残酷的推论：<strong>大多数人把时间花在最顶层（追工具、囤 prompt），而那一层恰恰是回报衰减最快的。</strong>这本书几乎全部篇幅在加固最底层，正是因为它是唯一不会被下一个模型版本清零的资产。</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">16.2</span>三条主线，各收一句</h2>
+  <p>全书三部分，其实是同一句话的三次展开：</p>
+  <div class="principle">
+    <span class="no">Ⅰ</span>
+    <div><h4>鉴赏的基础</h4><p>美不是天赋，是可训练的模式识别；鉴赏，就是学会在作品里指认秩序。你已经能看见普通人看不见的东西了。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">Ⅱ</span>
+    <div><h4>界面的美学</h4><p>屏幕上的所有原则，都是第一部分概念的特化；把美工程化（设计系统）之后，一致的美不再靠自觉，靠引用。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">Ⅲ</span>
+    <div><h4>AI 辅助设计</h4><p>AI 放大的不是产出，是判断；你的设计词汇表就是你的 prompt 词库；守着每一道 gate 的那个人，才是作者。</p></div>
+  </div>
+  <p>把三句叠起来就是全书的论点：<strong>美即可用性（第一章），可用性可工程化（第二部分），而工程化之后唯一无法外包的，是判断什么值得做（第三部分）。</strong>这个判断，就是品味；而品味，是这本书从头到尾在帮你修建的护城河。</p>
+
+  <h2><span class="sec-no">16.3</span>最后一幅画：谁在画，谁在被画</h2>
+  <p>我们用一幅画开场（蒙娜丽莎），也用一幅画收尾。这一幅讲的恰好是"创作者与观看者的位置"——它是关于<em>看</em>本身的画：</p>
+
+  <figure class="art">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg/960px-Las_Meninas%2C_by_Diego_Vel%C3%A1zquez%2C_from_Prado_in_Google_Earth.jpg" alt="委拉斯开兹《宫娥》" style="max-width:560px">
+    <figcaption>
+      <span class="art-meta">Diego Velázquez · Las Meninas（宫娥）· 1656 · 马德里普拉多博物馆 · 公有领域</span>
+      <span class="art-title">《宫娥》</span> —— 一幅把"观看者"画进画里的画。
+      <span class="how-to-look">用你这一路学的全部工具看最后一次。<strong>构图</strong>（第二章）：小公主被一束光锁在视觉中心，但所有人的目光都望向画外的"你"。<strong>光</strong>（第五章）：右侧窗光分配出层级，背景那扇亮门里站着一个剪影，把空间向后凿穿。最妙的是<strong>位置</strong>：画面左侧，委拉斯开兹把自己也画了进去——他正握着画笔，停下来盯着画外。他在画谁？后墙那面小镜子给出线索：里面映出国王与王后的影像。<em>被画的对象站在你此刻站的位置。</em>于是你，观看者，被这幅画收编成了它的一部分——你既在看画，也在被画中人看。
+      <span class="how-to-look">这正是本书想留给你的最后一个隐喻：在 AI 时代，你既是握着画笔的人（创作者），又是必须不断后退一步、审视画布的那双眼睛（鉴赏者）。委拉斯开兹三百多年前就示范了：<strong>真正的大师，永远同时站在画笔和目光两个位置上。</strong>AI 可以接管画笔；那双后退一步、判断"成了没有"的眼睛，是你的，也只能是你的。</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">16.4</span>给离开这本书的你：一份长期修炼清单</h2>
+  <p>读完不等于学会。鉴赏力是肌肉（第一章），停训就萎缩。把这几件事变成习惯，比读十本设计书都管用：</p>
+  <ul>
+    <li><strong>每周两次四步法</strong>：一件艺术品、一个界面，各 15 分钟，写下来。这是核心训练，其余都是补充。</li>
+    <li><strong>养你的 swipe file</strong>：见到让你停下的设计就截图存档，附一句"它哪里让我停下"。三个月后回看，你会发现自己的品味有了形状。</li>
+    <li><strong>每周一次生成实验</strong>：用本书的术语而非形容词，向 AI 要一个小组件，迭代到"对"。保持与工具的手感，但永远由你来判收。</li>
+    <li><strong>禁用那五个词</strong>：简洁、舒服、高级、干净、现代。每次想用，换成一个具体的术语。词汇的精度，就是你眼睛的分辨率。</li>
+    <li><strong>做东西，并把它发出去</strong>：鉴赏的终点是创作。Ira Glass 说过（第一章），填平品味与能力鸿沟的唯一办法，是大量地做。AI 让"做"的成本前所未有地低——这是你这一代设计者独有的杠杆。</li>
+  </ul>
+
+  <h2><span class="sec-no">16.5</span>把品味传下去：从一个人到一个团队</h2>
+  <p>这本书一直在锻造"你"的眼睛。但真实产品是团队做的，于是有个残酷的问题：<strong>如果好品味只长在一个人脑子里，那它的 bus factor 是 1</strong>——这个人请假、离职、被会议淹没，产品质量当天就开始滑坡。品味若不能传递，就只是个人才华，不是团队能力。好消息是，传递的办法本书其实已经给齐了，只是之前都用在个人身上。把它们转向团队，有三条通道：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 230" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .tt-t { font: 700 14px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .tt-d { font: 11px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+        .tt-r { font: 600 10px 'JetBrains Mono', monospace; fill: #C2452D; }
+      </style>
+      <defs><marker id="ttm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#B0A595"/></marker></defs>
+      <!-- channel 1 -->
+      <g transform="translate(20,30)">
+        <rect width="250" height="96" rx="10" fill="#FFF" stroke="#E3DBCA"/>
+        <text x="18" y="30" class="tt-t">① 共享词汇</text>
+        <text x="18" y="52" class="tt-d">全队都说"层级/对齐/对比/克制"，</text>
+        <text x="18" y="68" class="tt-d">而不是"我觉得不好看"。评审从</text>
+        <text x="18" y="84" class="tt-d">吵架变成可论证的对话。</text>
+        <text x="250" y="-8" text-anchor="end" class="tt-r">第6章禁用词表</text>
+      </g>
+      <!-- channel 2 -->
+      <g transform="translate(20,126)">
+        <rect width="250" height="86" rx="10" fill="#FFF" stroke="#E3DBCA"/>
+        <text x="18" y="30" class="tt-t">② 编码进系统</text>
+        <text x="18" y="52" class="tt-d">把决定写进 token 与组件库，</text>
+        <text x="18" y="68" class="tt-d">品味不再依赖"有品味的人在场"。</text>
+        <text x="250" y="-6" text-anchor="end" class="tt-r">第8章设计系统</text>
+      </g>
+      <!-- channel 3 -->
+      <g transform="translate(360,78)">
+        <rect width="250" height="86" rx="10" fill="#FFF" stroke="#E3DBCA"/>
+        <text x="18" y="30" class="tt-t">③ 评审仪式</text>
+        <text x="18" y="52" class="tt-d">定期 crit，用四步法当格式：</text>
+        <text x="18" y="68" class="tt-d">先描述再评价，新人也敢开口。</text>
+        <text x="125" y="106" text-anchor="middle" class="tt-r">第6章四步法</text>
+      </g>
+      <!-- arrows to team -->
+      <line x1="270" y1="78" x2="355" y2="100" stroke="#B0A595" stroke-width="2" marker-end="url(#ttm)"/>
+      <line x1="270" y1="165" x2="355" y2="130" stroke="#B0A595" stroke-width="2" marker-end="url(#ttm)"/>
+      <line x1="610" y1="121" x2="700" y2="121" stroke="#B0A595" stroke-width="2" marker-end="url(#ttm)"/>
+      <!-- team -->
+      <g transform="translate(710,66)">
+        <rect width="230" height="110" rx="12" fill="#C2452D"/>
+        <text x="115" y="44" text-anchor="middle" class="tt-t" fill="#FAF7F0">团队的共同品味</text>
+        <text x="115" y="70" text-anchor="middle" class="tt-d" fill="#F3D6CE">bus factor 从 1 升到 N</text>
+        <text x="115" y="90" text-anchor="middle" class="tt-d" fill="#F3D6CE">质量不再随一个人波动</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 16-2 · 品味传递的三条通道 · 本书绘制</span>
+      <span class="art-title">把"我的眼睛"变成"我们的眼睛"</span>
+      <span class="how-to-look">三条通道恰好是本书三件工具的团队化：<strong>词汇</strong>（第六章）让反馈可论证而非靠权威——一个能说"这里对比不足、层级没拉开"的团队，评审效率是说"我觉得怪怪的"团队的十倍；<strong>系统</strong>（第八章）把品味从人脑搬进代码库，新人接手不靠口耳相传；<strong>仪式</strong>（第六章四步法）给评审一个格式：强制先客观描述再下判断，既保护了新人敢发言，也让资深者的意见落在"决定与代价"上而非"我说了算"。三者合力，品味才从一个人的天赋变成一个组织的肌肉。</p>
+    </figcaption>
+  </figure>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角 · 给带团队的你</span>
+    <p>你大概已经为代码质量做过这三件事，照搬到设计即可：共享词汇 = 团队的"设计 glossary"（就像约定好的命名规范）；编码进系统 = 设计 token + 组件库进仓库 + lint/视觉回归进 CI（第八、十五章）；评审仪式 = 设计 crit，和 code review 同构——评的是决定不是人。还有一条只有 leader 能做的事：<strong>守住 gate，并公开奖励"对"而不是"快"</strong>。当团队看到一个"能用但平庸"的方案被打回、一个多花两轮迭代到"对"的方案被表扬，品味的标准才真正立住。AI 时代尤其如此——生成快到没有借口，团队的差异从此只在判断力，而判断力是被你的奖励信号一点点训练出来的。</p>
+  </div>
+
+  <div class="callout reference" style="background:var(--paper-deep); border-left:3px solid var(--ink-soft);">
+    <span class="callout-label" style="color:var(--ink-soft);">📖 延伸阅读 · 把这本书当地图的起点</span>
+    <p>本书是一张概览地图，每个领域都有更深的经典值得一头扎进去：</p>
+    <ul style="margin-bottom:0;">
+      <li><strong>入门与通识</strong>：诺曼《设计心理学》（The Design of Everyday Things，第十二章诺曼门的出处）、Robin Williams《写给大家看的设计书》（对齐/对比/重复/亲密=本书第七章的另一种讲法）、Krug《点石成金》（可用性）。</li>
+      <li><strong>各专题深潜</strong>：Lupton《Thinking with Type》（字体排印，第四章）、Albers《色彩构成》（Interaction of Color，第三章）、Tufte《量化信息的视觉呈现》（数据墨水比，第九章）、Müller-Brockmann《平面设计中的网格系统》（栅格，第二/九章）。</li>
+      <li><strong>UI 实操</strong>：Wathan & Schoger《Refactoring UI》（把审美直接翻成可执行的界面规则，与第二部分高度互补）。</li>
+      <li><strong>常读常新的平台文档</strong>：Apple《Human Interface Guidelines》、Google《Material Design》——免费、在线、随平台演进（第十、十一章）。</li>
+      <li><strong>"看得多"的来源</strong>：荷兰国立博物馆（Rijksmuseum）、大都会博物馆（Met）的开放版权数字馆藏练眼睛；Mobbin、Refero 这类界面参照库建你的 swipe file。</li>
+    </ul>
+  </div>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念 · 全书最后一句</span>
+    <p>工具会换，平台会变，模型会一代比一代强。但<strong>那个能在一屏像素里指认出秩序、能为一个意图判断该牺牲什么、能在第二十个变体面前说"够了，就这个"的人——始终稀缺。</strong>这本书没法把品味直接给你，它只能给你一双校准过的眼睛和一套训练方法。剩下的，是你后退一步，看着自己的画布，开始判断。</p>
+  </div>
+
+  <hr>
+
+  <p style="text-align:center; font-family:var(--sans); color:var(--ink-faint); font-size:var(--fs-sm);">
+    《美的源代码 — 写给程序员的美学鉴赏》· 全书完<br>
+    愿你既握得住画笔，也守得住那双眼睛。
+  </p>
+
+  <nav class="chapter-nav">
+    <a href="chapter15.html"><span class="dir">← 上一章</span>第十五章 · AI 设计工作流</a>
+    <a class="next" href="../index.html"><span class="dir">回到 →</span>封面与目录</a>
+  </nav>
+
+</div>
+</body>
+</html>

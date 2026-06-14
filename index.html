@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美的源代码 — 写给程序员的美学鉴赏</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ 封面 ============ -->
+  <header class="cover">
+    <p class="kicker">aesthetics.book — for engineers</p>
+    <h1 class="book-title-hero">美的<span class="accent">源代码</span></h1>
+    <p class="subtitle">写给程序员的美学鉴赏 · 从看懂一幅画，到设计一个产品，到与 AI 协作</p>
+    <div class="cover-rule"></div>
+    <p class="colophon">
+      const book = {<br>
+      &nbsp;&nbsp;part1: "鉴赏的基础 — 训练你的眼睛",<br>
+      &nbsp;&nbsp;part2: "程序员的界面美学 — Web / iOS / Android",<br>
+      &nbsp;&nbsp;part3: "AI 辅助设计 — 把品味变成生产力",<br>
+      };
+    </p>
+    <span class="down-hint">▼ 向下滚动查看目录</span>
+  </header>
+
+  <!-- ============ 写在前面 ============ -->
+  <section>
+    <h2>这本书写给谁</h2>
+    <p>写给每一个说过"我没有艺术细胞"的程序员。这句话和"我没有数学细胞"一样，是个未经测试就上线的假设。<strong>鉴赏力不是天赋，是一种可以训练的模式识别能力</strong>——而模式识别恰好是你每天都在做的事：读代码、认架构、闻出 code smell。</p>
+    <p>本书第一部分不谈任何软件，只训练眼睛：怎么看一幅画的构图，怎么读一种颜色的情绪，怎么品一款字体的性格。这部分对任何想提高审美的人都适用。第二部分把这套眼光落到屏幕上：Web、iOS、Android 的 UI 与 UX。第三部分回答这个时代最实际的问题：<em>当 AI 可以生成界面时，程序员的审美应该用在哪里。</em></p>
+    <div class="callout key">
+      <span class="callout-label">本书的一个元设计</span>
+      <p>这本书自己就是第一个教学案例：它的版式由一套明确的设计系统约束（第〇章），你读到的每一处留白、每一个颜色、每一级字号，都是有据可查的决定。读完第〇章，你就完成了第一次"鉴赏"。</p>
+    </div>
+  </section>
+
+  <hr>
+
+  <!-- ============ 目录 ============ -->
+  <section>
+    <div class="toc-part">
+      <span class="part-no">part[0]</span>
+      <h2>序篇</h2>
+      <span class="part-desc">这本书如何被设计出来</span>
+    </div>
+    <ol class="toc">
+      <li><a href="pages/design-system.html">
+        <span class="ch-no">chapter[0]</span> 本书的设计系统
+        <span class="ch-sub">约束这本书的全部 UI/UX</span>
+      </a></li>
+    </ol>
+
+    <div class="toc-part">
+      <span class="part-no">part[1]</span>
+      <h2>鉴赏的基础</h2>
+      <span class="part-desc">训练任何人的眼睛</span>
+    </div>
+    <ol class="toc">
+      <li><a href="pages/chapter1.html">
+        <span class="ch-no">chapter[1]</span> 什么是美：一个 open 了两千年的 issue
+        <span class="ch-sub">美学简史 · 品味可训练</span>
+      </a></li>
+      <li><a href="pages/chapter2.html">
+        <span class="ch-no">chapter[2]</span> 形式：比例、构图与节奏
+        <span class="ch-sub">视觉重量 · 黄金分割祛魅 · 引导线 · 节奏</span>
+      </a></li>
+      <li><a href="pages/chapter3.html">
+        <span class="ch-no">chapter[3]</span> 色彩：从波长到情绪
+        <span class="ch-sub">HSB 三轴 · 互补色 · 色彩语义 · 60-30-10</span>
+      </a></li>
+      <li><a href="pages/chapter4.html">
+        <span class="ch-no">chapter[4]</span> 文字：字体排印的隐形艺术
+        <span class="ch-sub">衬线起源 · 四参数 · 层级 · 中文排印</span>
+      </a></li>
+      <li><a href="pages/chapter5.html">
+        <span class="ch-no">chapter[5]</span> 光影、材质与空间
+        <span class="ch-sub">卡拉瓦乔 · 维米尔 · 千里江山图 · 万神殿</span>
+      </a></li>
+      <li><a href="pages/chapter6.html">
+        <span class="ch-no">chapter[6]</span> 鉴赏方法论：像 code review 一样看作品
+        <span class="ch-sub">Feldman 四步法 · 《夜巡》全解 · 刻意练习</span>
+      </a></li>
+    </ol>
+
+    <div class="toc-part">
+      <span class="part-no">part[2]</span>
+      <h2>程序员的界面美学</h2>
+      <span class="part-desc">Web · iOS · Android 的 UI/UX</span>
+    </div>
+    <ol class="toc">
+      <li><a href="pages/chapter7.html">
+        <span class="ch-no">chapter[7]</span> 从画布到屏幕：UI 设计七原则
+        <span class="ch-sub">层级 · 对齐 · 亲密性 · 对比 · 留白 · 一致性 · 克制</span>
+      </a></li>
+      <li><a href="pages/chapter8.html">
+        <span class="ch-no">chapter[8]</span> 设计系统：把美工程化
+        <span class="ch-sub">token 三层架构 · 组件即约束 · 演化策略</span>
+      </a></li>
+      <li><a href="pages/chapter9.html">
+        <span class="ch-no">chapter[9]</span> Web App 的 UI/UX
+        <span class="ch-sub">响应式栅格 · 表单 · 数据密度 · 暗色模式</span>
+      </a></li>
+      <li><a href="pages/chapter10.html">
+        <span class="ch-no">chapter[10]</span> iOS 设计：Human Interface Guidelines
+        <span class="ch-sub">导航三范式 · 动态字号 · 44pt · 深度</span>
+      </a></li>
+      <li><a href="pages/chapter11.html">
+        <span class="ch-no">chapter[11]</span> Android 设计：Material Design
+        <span class="ch-sub">量子纸 · 动态取色 · 双平台方言 · 跨平台策略</span>
+      </a></li>
+      <li><a href="pages/chapter12.html">
+        <span class="ch-no">chapter[12]</span> UX 与动效：看不见的美
+        <span class="ch-sub">诺曼门 · 心智模型 · 缓动曲线 · 峰终定律</span>
+      </a></li>
+    </ol>
+
+    <div class="toc-part">
+      <span class="part-no">part[3]</span>
+      <h2>AI 辅助设计</h2>
+      <span class="part-desc">把品味变成生产力</span>
+    </div>
+    <ol class="toc">
+      <li><a href="pages/chapter13.html">
+        <span class="ch-no">chapter[13]</span> AI 设计工具全景图
+        <span class="ch-sub">四象限 · 能力边界 · 决策树 · 放大器定律</span>
+      </a></li>
+      <li><a href="pages/chapter14.html">
+        <span class="ch-no">chapter[14]</span> 用 Prompt 生成 UI
+        <span class="ch-sub">五器官模板 · 三轮演化 · 六模式 · 失败速查</span>
+      </a></li>
+      <li><a href="pages/chapter15.html">
+        <span class="ch-no">chapter[15]</span> AI 设计工作流：一个完整的系统
+        <span class="ch-sub">六道工序与质量门 · FocusForest 全程案例</span>
+      </a></li>
+      <li><a href="pages/chapter16.html">
+        <span class="ch-no">chapter[16]</span> 终章 · 品味仍是护城河
+        <span class="ch-sub">能力栈 · 三主线收口 ·《宫娥》· 修炼清单</span>
+      </a></li>
+    </ol>
+  </section>
+
+</div>
+</body>
+</html>

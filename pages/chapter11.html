@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>第十一章 · Android 设计：Material Design — 美的源代码</title>
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="page">
+
+  <nav class="book-nav">
+    <a href="chapter10.html">← 第十章</a>
+    <span class="book-title">美的源代码</span>
+    <a href="../index.html">目录</a>
+  </nav>
+
+  <header class="chapter-head">
+    <p class="kicker">chapter[11] · part 2 / 程序员的界面美学</p>
+    <h1>Android 设计：Material Design</h1>
+    <div class="epigraph">
+      我们没有发明一种风格，我们发明了一种材料——它像纸和墨一样有物理规则，但足够智能，不受物理世界的限制。
+      <cite>Google Material Design 创始文档对"量子纸"隐喻的阐述（意译）</cite>
+    </div>
+  </header>
+
+  <p>读完 HIG 再读 Material Design，最有趣的是气质差异：<strong>Apple 给你一套礼仪，Google 给你一套物理学。</strong>HIG 说"应当谦逊、应当清晰"，像一位品味极好的主人在立家规；Material 则从一个第一性隐喻出发，把所有规则当定理推导出来。对程序员来说，Material 是更"对胃口"的读物——它是公理化的。本章看两样东西：这个公理系统怎么运转，以及它和 iOS 的方言差异如何处理。</p>
+
+  <h2><span class="sec-no">11.1</span>公理：一种会魔法的纸</h2>
+  <p>Material 的全部规则源自一个隐喻：界面由一种虚构的材料构成——<span class="term">量子纸（quantum paper）</span>。它像真纸一样：有厚度（1dp）、有海拔、会投影、不可相互穿透；又比真纸多几条魔法：可以瞬间伸缩、分裂、合并、响应触摸泛起涟漪。一旦接受这个公理，大量设计决定就不再需要死记：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 360" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .mt-t { font: 700 14px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .mt-d { font: 12px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+        .mt-m { font: 600 11px 'JetBrains Mono', monospace; fill: #978D81; }
+      </style>
+      <text x="480" y="36" text-anchor="middle" class="mt-t" style="font-size:16px">同一个屏幕的侧视图：海拔是真实的 z 坐标</text>
+      <!-- ground -->
+      <line x1="100" y1="290" x2="860" y2="290" stroke="#211D19" stroke-width="2"/>
+      <text x="100" y="312" class="mt-m">0dp 背景</text>
+      <!-- card layer -->
+      <rect x="180" y="252" width="200" height="10" rx="3" fill="#FAF7F0" stroke="#D8CFBC"/>
+      <rect x="180" y="262" width="200" height="6" fill="#211D19" opacity=".12"/>
+      <text x="180" y="240" class="mt-d">卡片 · 1dp</text>
+      <!-- app bar -->
+      <rect x="470" y="228" width="200" height="10" rx="3" fill="#FAF7F0" stroke="#D8CFBC"/>
+      <rect x="470" y="238" width="200" height="9" fill="#211D19" opacity=".18"/>
+      <text x="470" y="216" class="mt-d">顶栏 · 4dp</text>
+      <!-- FAB -->
+      <circle cx="780" cy="180" r="22" fill="#C2452D"/>
+      <ellipse cx="780" cy="290" rx="30" ry="6" fill="#211D19" opacity=".25"/>
+      <line x1="780" y1="202" x2="780" y2="282" stroke="#978D81" stroke-dasharray="4 4"/>
+      <text x="730" y="150" class="mt-d">FAB · 6dp</text>
+      <!-- dialog -->
+      <rect x="330" y="120" width="220" height="12" rx="3" fill="#FFFFFF" stroke="#D8CFBC"/>
+      <rect x="330" y="132" width="220" height="14" fill="#211D19" opacity=".28"/>
+      <text x="330" y="108" class="mt-d">对话框 · 24dp</text>
+      <text x="480" y="345" text-anchor="middle" class="mt-m">海拔越高 → 投影越大越软 → 越接近用户 → 越重要（5.2 的物理引擎化）</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 11-1 · Material 海拔模型侧视图 · 本书绘制（示意，非 Google 官方素材）</span>
+      <span class="art-title">把第五章的光影做成了物理引擎</span>
+      <span class="how-to-look">为什么对话框的影子必须比卡片大？不用背——对话框海拔更高，离"纸面"更远，影子自然更大更软。为什么两张卡片不能交叉重叠？纸不可穿透。为什么点按钮要泛涟漪？墨水落在纸上会晕开。<strong>隐喻是设计系统的公理：一致性不再靠规则清单维持，靠世界观维持。</strong>这正是 8.2 节"语义层"的极致形态——连语义都从一个统一隐喻里派生。</span>
+    </figcaption>
+  </figure>
+
+  <h2><span class="sec-no">11.2</span>动态取色：第三章 + 第八章的全自动化</h2>
+  <p>Material 3（Material You）做了一件把本书前文全部串起来的事：<span class="term">动态取色（dynamic color）</span>。用户换一张壁纸，整个系统和所有适配的 App 随之换装。它的管线值得程序员细看，因为每一步都是你学过的章节：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 300" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <g font-family="'Noto Sans SC',sans-serif" font-size="13">
+        <!-- step 1 -->
+        <rect x="30" y="60" width="150" height="110" rx="10" fill="#FAF7F0" stroke="#E3DBCA" stroke-width="2"/>
+        <circle cx="75" cy="105" r="20" fill="#5B7F9E"/><circle cx="115" cy="95" r="14" fill="#8FAE6B"/><circle cx="105" cy="130" r="11" fill="#C9A04E"/>
+        <text x="105" y="195" text-anchor="middle" fill="#211D19" font-weight="700">① 壁纸</text>
+        <text x="105" y="216" text-anchor="middle" font-size="11" fill="#978D81">提取主导色</text>
+        <path d="M 188 115 L 218 115" stroke="#978D81" stroke-width="3" marker-end="url(#m2)"/>
+        <defs><marker id="m2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#978D81"/></marker></defs>
+        <!-- step 2 -->
+        <rect x="226" y="60" width="150" height="110" rx="10" fill="#FAF7F0" stroke="#E3DBCA" stroke-width="2"/>
+        <circle cx="301" cy="112" r="28" fill="#5B7F9E"/>
+        <text x="301" y="195" text-anchor="middle" fill="#211D19" font-weight="700">② 源色</text>
+        <text x="301" y="216" text-anchor="middle" font-size="11" fill="#978D81">进入 HCT 色彩空间</text>
+        <path d="M 384 115 L 414 115" stroke="#978D81" stroke-width="3" marker-end="url(#m2)"/>
+        <!-- step 3 -->
+        <rect x="422" y="60" width="220" height="110" rx="10" fill="#FAF7F0" stroke="#E3DBCA" stroke-width="2"/>
+        <g>
+          <rect x="442" y="84" width="180" height="16" rx="3" fill="#1A2733"/>
+          <rect x="442" y="104" width="180" height="16" rx="3" fill="#33506B"/>
+          <rect x="442" y="124" width="180" height="16" rx="3" fill="#5B7F9E"/>
+          <rect x="442" y="144" width="180" height="16" rx="3" fill="#C5D8EA"/>
+        </g>
+        <text x="532" y="195" text-anchor="middle" fill="#211D19" font-weight="700">③ 色调阶 0–100</text>
+        <text x="532" y="216" text-anchor="middle" font-size="11" fill="#978D81">同一色相的明度标尺（3.1）</text>
+        <path d="M 650 115 L 680 115" stroke="#978D81" stroke-width="3" marker-end="url(#m2)"/>
+        <!-- step 4 -->
+        <rect x="688" y="60" width="240" height="110" rx="10" fill="#FAF7F0" stroke="#E3DBCA" stroke-width="2"/>
+        <g font-family="'JetBrains Mono',monospace" font-size="11" fill="#2D5A6B">
+          <text x="706" y="92">primary      ← tone 40</text>
+          <text x="706" y="114">on-primary   ← tone 100</text>
+          <text x="706" y="136">surface      ← tone 98</text>
+          <text x="706" y="158">on-surface   ← tone 10</text>
+        </g>
+        <text x="808" y="195" text-anchor="middle" fill="#211D19" font-weight="700">④ 语义槽位</text>
+        <text x="808" y="216" text-anchor="middle" font-size="11" fill="#978D81">保证对比度的配对（8.2）</text>
+      </g>
+      <text x="480" y="270" text-anchor="middle" font-family="'Noto Sans SC',sans-serif" font-size="12" fill="#5A524A">用户提供审美输入（壁纸），系统执行配色纪律（色调与对比度）——品味被工程化接管</text>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 11-2 · Material You 动态取色管线 · 本书绘制</span>
+      <span class="art-title">一条把配色变成纯函数的流水线</span>
+      <span class="how-to-look">关键在第③步：HCT 空间的"色调（tone）"轴就是感知均匀的明度——系统不直接用壁纸色，而是先把它展开成 0–100 的明度标尺，再按固定规则取格子（<code>on-primary</code> 与 <code>primary</code> 永远隔开足够的 tone 距离）。这就是为什么任何壁纸进去，出来的界面对比度都达标：<strong>美学判断（选色）交给用户，工程纪律（可读性）锁死在系统里。</strong>每个 <code>on-X</code> 配 <code>X</code> 的命名模式，是 8.2 语义层最工整的工业实现。</span>
+    </figcaption>
+  </figure>
+
+  <p>M3 还顺手解决了 9.4 节的暗色模式海拔问题：投影在深底上失效，于是海拔改用<span class="term">色调表面（tonal surface）</span>表达——海拔越高，表面叠加越多主色调的"色调提升"。光的语法从"影子"换成了"染色"，但层级语义一字未变。</p>
+
+  <h2><span class="sec-no">11.3</span>方言速查：同一句话的两种说法</h2>
+  <p>双平台开发者最常踩的坑不是大原则（两家高度一致），而是方言细节。一张对照表：</p>
+
+  <table>
+    <tr><th>维度</th><th>iOS（HIG）</th><th>Android（Material）</th></tr>
+    <tr><td>返回模型</td><td>局部：左上角 ‹ + 屏幕左缘右滑</td><td>全局：系统级返回手势/按钮，App 必须响应</td></tr>
+    <tr><td>系统字体</td><td>San Francisco（光学尺寸）</td><td>Roboto / Google Sans</td></tr>
+    <tr><td>主导航</td><td>底部 Tab Bar（3–5 个）</td><td>底部 Navigation Bar（M3 同样收敛到底部）</td></tr>
+    <tr><td>首要动作</td><td>导航栏右上角文字按钮</td><td>FAB——悬浮在内容上的实体按钮</td></tr>
+    <tr><td>触摸反馈</td><td>高亮/透明度变化</td><td>涟漪（ripple）从触点扩散</td></tr>
+    <tr><td>模态风格</td><td>底部卡片上滑，压暗退后</td><td>对话框居中，或 bottom sheet</td></tr>
+    <tr><td>尺寸单位</td><td>pt</td><td>dp（与 pt 概念等价）· 触达最小 48dp</td></tr>
+    <tr><td>气质</td><td>克制、内容优先、隐形</td><td>表达、色彩大胆、组件在场</td></tr>
+  </table>
+
+  <p>其中 <strong>FAB</strong> 值得单独一句：它是第七章"克制"原则的实体化——整屏唯一一个高海拔、高饱和的圆钮，等于把"本屏最重要的动作"用海拔和颜色同时声明出来。也因此 FAB 的滥用方式只有一种：一屏放两个。</p>
+
+  <h2><span class="sec-no">11.4</span>跨平台策略：一套品牌，两种礼仪</h2>
+  <p>该做两套 UI 还是一套？把选项按成本排开：</p>
+
+  <div class="principle">
+    <span class="no">A</span>
+    <div><h4>全原生双轨</h4><p>两个团队、两套设计语言，各自纯正。体验上限最高，成本两倍。大厂核心 App 的选择。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">B</span>
+    <div><h4>一套设计 + 平台礼仪适配（推荐默认）</h4><p>品牌层（色彩、字阶、插画、语气）两端统一；结构层（返回模型、导航位置、模态风格、反馈动效）入乡随俗——正是上表那几行。Flutter/React Native/Compose Multiplatform 时代的务实解。</p></div>
+  </div>
+  <div class="principle">
+    <span class="no">C</span>
+    <div><h4>完全自定义</h4><p>两端长得一模一样、且都不像系统。等于自建平台：10.6 的打破成本公式 × 2。除非品牌强到用户为它学习（大型游戏、超级 App），否则慎选。</p></div>
+  </div>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>策略 B 翻译成架构语言：<strong>品牌是抽象接口，平台礼仪是两个实现。</strong>把 design token（第八章）按这条线切开——<code>brand.*</code>（色、字、圆角、插画风格）共享一份；<code>platform.*</code>（导航结构、返回行为、反馈动效）各自绑定系统组件。在 Flutter 里这对应同一套主题 token 喂给 Material 与 Cupertino 两套组件；切错这条线（比如把 iOS 的返回箭头硬编码进共享组件），就是把实现细节泄漏进了接口。</p>
+  </div>
+
+  <h2><span class="sec-no">11.5</span>自适应布局：当一块屏会变形</h2>
+  <p>Android 生态比 iOS 更早被一个问题逼到墙角：屏幕尺寸不是几种，是<em>连续</em>的——手机、折叠屏（合起来是手机、展开是平板）、平板、ChromeOS、桌面。第九章 Web 那套"为规则设计而非为版面设计"的弹性思维，在原生端有了官方框架：<span class="term">窗口尺寸类（window size class）</span>，把连续的宽度切成三档——Compact（手机竖屏）、Medium（折叠展开/小平板）、Expanded（平板/桌面/大折叠）。关键不在档位本身，而在每一档该<strong>重排</strong>成什么样：</p>
+
+  <figure class="art">
+    <svg class="plate" viewBox="0 0 960 330" xmlns="http://www.w3.org/2000/svg" style="background:#F1EBDE; padding:8px">
+      <style>
+        .wc-h { font: 700 13px 'Noto Sans SC', sans-serif; fill: #211D19; }
+        .wc-m { font: 600 11px 'JetBrains Mono', monospace; fill: #978D81; }
+        .wc-l { font: 10px 'Noto Sans SC', sans-serif; fill: #5A524A; }
+      </style>
+      <!-- COMPACT -->
+      <g transform="translate(30,40)">
+        <text x="70" y="-6" text-anchor="middle" class="wc-h">Compact</text>
+        <text x="70" y="248" text-anchor="middle" class="wc-m">&lt;600dp 手机</text>
+        <rect x="20" y="6" width="100" height="220" rx="14" fill="#FFF" stroke="#E3DBCA"/>
+        <rect x="20" y="6" width="100" height="22" rx="6" fill="#EFEAE0"/>
+        <!-- list rows -->
+        <g fill="#E3DBCA"><rect x="30" y="40" width="80" height="16" rx="3"/><rect x="30" y="64" width="80" height="16" rx="3"/><rect x="30" y="88" width="80" height="16" rx="3"/><rect x="30" y="112" width="80" height="16" rx="3"/><rect x="30" y="136" width="80" height="16" rx="3"/></g>
+        <!-- bottom nav -->
+        <rect x="20" y="200" width="100" height="26" rx="0" fill="#F4F0E8"/>
+        <circle cx="44" cy="213" r="5" fill="#C2452D"/><circle cx="70" cy="213" r="5" fill="#D8CFBC"/><circle cx="96" cy="213" r="5" fill="#D8CFBC"/>
+        <text x="70" y="272" text-anchor="middle" class="wc-l">单栏 · 底部导航</text>
+        <text x="70" y="288" text-anchor="middle" class="wc-l">列表→点开→详情(新屏)</text>
+      </g>
+      <line x1="200" y1="130" x2="236" y2="130" stroke="#B0A595" stroke-width="2"/>
+      <!-- MEDIUM -->
+      <g transform="translate(250,40)">
+        <text x="100" y="-6" text-anchor="middle" class="wc-h">Medium</text>
+        <text x="100" y="248" text-anchor="middle" class="wc-m">600–840dp 折叠/小平板</text>
+        <rect x="10" y="6" width="180" height="220" rx="14" fill="#FFF" stroke="#E3DBCA"/>
+        <!-- nav rail left -->
+        <rect x="10" y="6" width="34" height="220" rx="14" fill="#F4F0E8"/>
+        <circle cx="27" cy="40" r="6" fill="#C2452D"/><circle cx="27" cy="70" r="6" fill="#D8CFBC"/><circle cx="27" cy="100" r="6" fill="#D8CFBC"/>
+        <!-- content list -->
+        <g fill="#E3DBCA"><rect x="58" y="30" width="120" height="18" rx="3"/><rect x="58" y="58" width="120" height="18" rx="3"/><rect x="58" y="86" width="120" height="18" rx="3"/><rect x="58" y="114" width="120" height="18" rx="3"/><rect x="58" y="142" width="120" height="18" rx="3"/></g>
+        <text x="100" y="272" text-anchor="middle" class="wc-l">导航升级为侧栏 rail</text>
+        <text x="100" y="288" text-anchor="middle" class="wc-l">底栏的图标移到左侧</text>
+      </g>
+      <line x1="450" y1="130" x2="486" y2="130" stroke="#B0A595" stroke-width="2"/>
+      <!-- EXPANDED -->
+      <g transform="translate(500,40)">
+        <text x="220" y="-6" text-anchor="middle" class="wc-h">Expanded</text>
+        <text x="220" y="248" text-anchor="middle" class="wc-m">&gt;840dp 平板/桌面/大折叠</text>
+        <rect x="10" y="6" width="430" height="220" rx="14" fill="#FFF" stroke="#E3DBCA"/>
+        <!-- rail -->
+        <rect x="10" y="6" width="40" height="220" rx="14" fill="#F4F0E8"/>
+        <circle cx="30" cy="40" r="6" fill="#C2452D"/><circle cx="30" cy="70" r="6" fill="#D8CFBC"/><circle cx="30" cy="100" r="6" fill="#D8CFBC"/>
+        <!-- list pane -->
+        <rect x="62" y="20" width="150" height="194" rx="6" fill="#FBF8F1" stroke="#EEE"/>
+        <g fill="#E3DBCA"><rect x="74" y="34" width="126" height="16" rx="3"/><rect x="74" y="58" width="126" height="16" rx="3"/><rect x="74" y="82" width="126" height="16" rx="3" fill="#C2452D" opacity=".5"/><rect x="74" y="106" width="126" height="16" rx="3"/><rect x="74" y="130" width="126" height="16" rx="3"/></g>
+        <!-- detail pane -->
+        <rect x="224" y="20" width="204" height="194" rx="6" fill="#FBF8F1" stroke="#EEE"/>
+        <rect x="240" y="36" width="120" height="20" rx="3" fill="#D8CFBC"/>
+        <rect x="240" y="66" width="172" height="10" rx="3" fill="#E3DBCA"/><rect x="240" y="82" width="172" height="10" rx="3" fill="#E3DBCA"/><rect x="240" y="98" width="140" height="10" rx="3" fill="#E3DBCA"/>
+        <rect x="240" y="130" width="172" height="60" rx="4" fill="#EAF0E8"/>
+        <text x="220" y="272" text-anchor="middle" class="wc-l">列表 + 详情 = 双栏并置</text>
+        <text x="220" y="288" text-anchor="middle" class="wc-l">原本两屏的跳转，压成一屏</text>
+      </g>
+    </svg>
+    <figcaption>
+      <span class="art-meta">图 11-2 · 同一个 App 在三个窗口尺寸类下的重排 · 本书绘制</span>
+      <span class="art-title">大屏不是"放大的手机"，是"少一次跳转"</span>
+      <span class="how-to-look">盯住两处变化：① <strong>导航</strong>从底部栏（Compact）升到左侧 rail（Medium/Expanded）——拇指热区在大屏上不再适用（回链 10.4），手要么扶着平板边、要么在用鼠标，导航该贴边竖排。② <strong>列表-详情（list-detail）</strong>：手机上是"点列表→跳到详情新屏"两步；到 Expanded 直接并置成双栏，选中即在右侧显示——<em>多出来的宽度没有拿去拉伸或留白，而是拿去消灭了一次导航跳转</em>。这就是大屏设计的第一性原理：<strong>多出来的空间应该用来同时呈现更多上下文，而不是把手机布局抻宽。</strong>一个 1000px 宽、中间杵着一根窄列按钮的"抻大的手机"，是大屏头号反模式。</span>
+    </figcaption>
+  </figure>
+
+  <div class="callout dev">
+    <span class="callout-label">程序员视角</span>
+    <p>这正是第九章弹性思维在原生端的复刻，工具也已就位：Compose 的 <code>WindowSizeClass</code>、SwiftUI 的 <code>NavigationSplitView</code>——一个组件根据当前尺寸类切换布局，而不是把"手机假设"（如单栏导航、列表必跳详情）硬编码进去。折叠屏还多一个维度叫<strong>姿态（posture）</strong>：合起、半开（像笔记本支起）、完全摊平，以及跨折痕的内容连续性——但底层心法不变，仍是 9.1 的 content-out：<strong>不是"为 Pixel Fold 写一个分支"，而是问"内容到了这个宽度，怎样重排才最省用户的力"。</strong>按设备型号分支，是追不完的；按尺寸类与内容重排，才收敛。</p>
+  </div>
+
+  <div class="callout key">
+    <span class="callout-label">核心概念</span>
+    <p>HIG 与 Material 在所有表层差异之下共享同一个深层结构——都是<strong>把第一部分的美学原理编译成平台规则</strong>：层级（7.1）、光影（5.2）、字阶（4.3）、克制（7.7）。所以双平台设计的正确心法不是记两套规则，而是认出同一条原理在两地的不同方言。会一门"普通话"（第一部分），方言只是口音。</p>
+  </div>
+
+  <div class="callout practice">
+    <span class="callout-label">鉴赏练习 11</span>
+    <p>找一个你同时在 iPhone 和 Android 手机上用过的 App（或借朋友手机对比）：① 用 11.3 的表逐行检查，它在每个维度上是"入乡随俗"还是"一套到底"？② 判断它选了 11.4 的哪种策略，找出一处礼仪适配做得好的细节和一处穿帮（iOS 风格的返回箭头出现在 Android 上是最常见的穿帮）；③ 如果是 Android 12+ 设备，换一张壁纸，看哪些 App 跟着变色——那些就是接入了动态取色管线的 App。④ <strong>变形测试：</strong>找一个平板或把手机横过来（或用模拟器拉宽窗口），看你常用的 App 怎么应对大屏——它是优雅地重排成双栏/侧栏（11.5），还是把手机布局直接抻宽、中间留一大片尴尬的空白？后者就是"放大的手机"反模式，记一例进 swipe file。</p>
+  </div>
+
+  <nav class="chapter-nav">
+    <a href="chapter10.html"><span class="dir">← 上一章</span>第十章 · iOS 设计：HIG</a>
+    <a class="next" href="chapter12.html"><span class="dir">下一章 →</span>第十二章 · UX 与动效：看不见的美</a>
+  </nav>
+
+</div>
+</body>
+</html>
